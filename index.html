@@ -215,7 +215,7 @@ footer a:hover{color:#111}
 .bill{display:flex;padding:calc(var(--u)*2.5);background:var(--blue)}
 .bill button{font:400 calc(var(--u)*5.6) var(--mono);color:#fff;padding:calc(var(--u)*4) calc(var(--u)*9);transition:background .35s var(--ease),color .35s var(--ease)}
 .bill button.on{background:#fff;color:#111}
-.plans{display:grid;grid-template-columns:repeat(4,1fr);margin-top:calc(var(--u)*24);border:1px solid var(--rail)}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);margin-top:calc(var(--u)*24);border:1px solid var(--rail)}
 .plan{padding:calc(var(--u)*14) calc(var(--u)*13) calc(var(--u)*16);border-left:1px solid var(--rail);display:flex;flex-direction:column}
 .plan:first-child{border-left:0}
 .plan.hot{background:var(--blue);color:#fff}
@@ -230,6 +230,11 @@ footer a:hover{color:#111}
 .plan a span{display:inline-grid;place-items:center;height:calc(var(--u)*19);padding:0 calc(var(--u)*11);font:400 calc(var(--u)*5.5) var(--mono);background:#111;color:#fff;transition:background .3s var(--ease)}
 .plan.hot a span{background:#fff;color:#111}
 .plan a:hover span{background:#000}.plan.hot a:hover span{background:#f4f2ea}
+.how{display:flex;align-self:flex-start;margin-top:calc(var(--u)*7);padding:calc(var(--u)*1.5);background:rgba(255,255,255,.16)}
+.how button{font:400 calc(var(--u)*5) var(--mono);color:#fff;padding:calc(var(--u)*3) calc(var(--u)*7);transition:background .3s var(--ease),color .3s var(--ease)}
+.how button.on{background:#fff;color:#111}
+#proPlan .amt{margin-top:calc(var(--u)*7)}
+#proPlan:not(.holding) .hold,#proPlan.holding .pay{display:none}
 .note{margin-top:calc(var(--u)*12);font:400 calc(var(--u)*6) var(--sans);color:var(--gray)}
 @media (max-width:760px){
   .dl{grid-template-columns:1fr;padding:calc(var(--u)*40) calc(var(--u)*22)}
@@ -404,14 +409,18 @@ footer a:hover{color:#111}
   <div class="plans">
     <div class="plan rv"><h3>Core</h3><div class="amt">$0<small>forever</small></div><p class="sub">The complete offline vault.</p>
       <ul><li>24-word seed, made offline</li><li>ML-DSA-65 and SLH-DSA keys</li><li>Duress password and decoy vault</li><li>Every action shown in plain words</li><li>Shamir 2-of-3 backup</li><li>Self-hosted agents and Guardian</li></ul><a href="#download"><span>Download</span></a></div>
-    <div class="plan hot rv"><h3>Guardian Pro</h3><div class="amt" data-m="$19" data-y="$190">$19<small data-m="/ month" data-y="/ year">/ month</small></div><p class="sub">For one person who wants a guard on duty.</p>
-      <ul><li>Everything in Core</li><li>Hosted Guardian 24/7 with evacuation</li><li>5 hosted agents</li><li>Hosted relayer, gas included for owner actions</li><li>No machine of yours has to stay on</li></ul><a href="https://github.com/vantyxvault/vantyx/subscription" target="_blank" rel="noopener"><span>Watch for the beta</span></a></div>
+    <div class="plan hot rv" id="proPlan"><h3>Guardian Pro</h3>
+      <div class="how" role="tablist" aria-label="How to get Guardian Pro"><button class="on" data-how="pay" role="tab" aria-selected="true">Pay</button><button data-how="hold" role="tab" aria-selected="false">Hold the token</button></div>
+      <div class="amt pay" data-m="$19" data-y="$190">$19<small data-m="/ month" data-y="/ year">/ month</small></div>
+      <div class="amt hold">$0<small>while you hold</small></div>
+      <p class="sub pay">For one person who wants a guard on duty. Card or USDG.</p>
+      <p class="sub hold">Hold the minimum and Pro is yours, no card needed.</p>
+      <ul><li>Everything in Core</li><li>Hosted Guardian 24/7 with evacuation</li><li>5 hosted agents</li><li>Hosted relayer, gas included for owner actions</li><li class="pay">Pay by Visa, Mastercard or USDG</li><li class="hold">Checked on chain, nothing to claim</li><li class="hold">Ends when you drop below the minimum</li></ul>
+      <a class="pay" href="https://github.com/vantyxvault/vantyx/subscription" target="_blank" rel="noopener"><span>Watch for the beta</span></a><a class="hold" href="#pricing"><span>Token at launch</span></a></div>
     <div class="plan rv"><h3>Team</h3><div class="amt" data-m="$79" data-y="$790">$79<small data-m="/ month" data-y="/ year">/ month</small></div><p class="sub">For funds, DAOs and desks.</p>
       <ul><li>Everything in Guardian Pro</li><li>20 hosted agents</li><li>Several vaults in one dashboard</li><li>Priority relayer</li></ul><a href="https://github.com/vantyxvault/vantyx/subscription" target="_blank" rel="noopener"><span>Watch for the beta</span></a></div>
-    <div class="plan rv"><h3>Holder</h3><div class="amt">$0<small>with the token</small></div><p class="sub">Guardian Pro for token holders.</p>
-      <ul><li>Hold the threshold, get Pro</li><li>Checked on chain, nothing to claim</li><li>Ends when you sell</li></ul><a href="#pricing"><span>Token at launch</span></a></div>
   </div>
-  <p class="note rv">Launch prices. Hosted plans open after the beta; until then everything runs self-hosted, free. The token and its threshold are announced at launch.</p>
+  <p class="note rv">Launch prices. Hosted plans open after the beta; until then everything runs self-hosted, free. Guardian Pro: pay monthly by card or USDG, or hold the token minimum instead. The token and its minimum are announced at launch.</p>
 </section>
 
 <section class="band" id="vault-band">
@@ -681,6 +690,10 @@ document.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
 document.querySelectorAll("#bill button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll("#bill button").forEach((o) => o.classList.toggle("on", o === b));
   const k = b.dataset.b; document.querySelectorAll(".amt[data-m]").forEach((a) => { const sm = a.querySelector("small"); a.firstChild.textContent = a.dataset[k]; sm.textContent = sm.dataset[k]; });
+}));
+document.querySelectorAll("#proPlan .how button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll("#proPlan .how button").forEach((o) => { o.classList.toggle("on", o === b); o.setAttribute("aria-selected", o === b); });
+  $("proPlan").classList.toggle("holding", b.dataset.how === "hold");
 }));
 document.querySelectorAll(".dl .rv, .price .rv").forEach((el, i) => { el.style.transitionDelay = (i % 6) * 60 + "ms"; io.observe(el); });
 
