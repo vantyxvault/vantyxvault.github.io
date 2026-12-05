@@ -1,7 +1,7 @@
 // "Contact us" chat on every vantyxvault.com page: the Vantyx assistant first, then a person from the team.
 (() => {
   const css = `
-  .vx-fab{position:fixed;right:18px;bottom:18px;z-index:9999;font:500 14px Inter,-apple-system,"Segoe UI",sans-serif;background:#4c7fd0;color:#fff;border:0;border-radius:999px;padding:12px 18px;box-shadow:0 10px 30px rgba(19,42,85,.28);cursor:pointer}
+  .vx-fab{position:fixed;right:18px;bottom:18px;z-index:9999;width:60px;height:60px;display:grid;place-items:center;background:#4c7fd0;color:#fff;border:2px solid #fff;border-radius:50%;padding:0;box-shadow:0 10px 30px rgba(19,42,85,.32);cursor:pointer;transition:transform .2s ease,background .2s ease}.vx-fab:hover{transform:scale(1.06);background:#2f5fae}.vx-fab svg{width:30px;height:30px;display:block}.vx-fab .x{display:none}.vx-fab[aria-expanded="true"] .chat{display:none}.vx-fab[aria-expanded="true"] .x{display:block}@media (prefers-reduced-motion:reduce){.vx-fab{transition:none}}
   .vx-fab:focus-visible,.vx-panel button:focus-visible,.vx-panel textarea:focus-visible,.vx-panel input:focus-visible{outline:2px solid #132a55;outline-offset:2px}
   .vx-panel{position:fixed;right:18px;bottom:76px;z-index:9999;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));background:#fff;color:#132a55;border-radius:14px;box-shadow:0 24px 70px rgba(19,42,85,.35);display:flex;flex-direction:column;overflow:hidden;font:14px/1.5 Inter,-apple-system,"Segoe UI",sans-serif}
   .vx-panel[hidden]{display:none}
@@ -23,7 +23,9 @@
   .vx-note{font-size:11px;color:#5a6b8c}.vx-email[hidden],.vx-human[hidden]{display:none}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
   const el = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
-  const fab = el(`<button class="vx-fab" aria-expanded="false" aria-controls="vxPanel">Contact us</button>`);
+  const fab = el(`<button class="vx-fab" aria-expanded="false" aria-controls="vxPanel" aria-label="Contact us" title="Contact us">
+    <svg class="chat" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 7.5A3.5 3.5 0 0 1 9.5 4h13A3.5 3.5 0 0 1 26 7.5v10a3.5 3.5 0 0 1-3.5 3.5H14l-5.6 4.6c-.7.6-1.7.1-1.7-.8V21h-.2A3.5 3.5 0 0 1 3 17.5" stroke="none"/><path d="M9.5 4h13A3.5 3.5 0 0 1 26 7.5v10a3.5 3.5 0 0 1-3.5 3.5H14.2l-5.4 4.4c-.66.54-1.65.07-1.65-.78V21H9.5A3.5 3.5 0 0 1 6 17.5v-10A3.5 3.5 0 0 1 9.5 4Z" fill="#fff"/><circle cx="11.5" cy="12.5" r="1.7" fill="#4c7fd0"/><circle cx="16" cy="12.5" r="1.7" fill="#4c7fd0"/><circle cx="20.5" cy="12.5" r="1.7" fill="#4c7fd0"/></svg>
+    <svg class="x" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M10 10l12 12M22 10 10 22" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>`);
   const panel = el(`<section class="vx-panel" id="vxPanel" role="dialog" aria-label="Vantyx support chat" hidden>
     <div class="vx-head"><div><b>Vantyx support</b><span id="vxMode">Assistant · a person can join</span></div><button aria-label="Close chat">×</button></div>
     <div class="vx-log" id="vxLog" aria-live="polite"></div>
