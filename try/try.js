@@ -22,17 +22,35 @@ const call = (to, data) => rpc("eth_call", [{ to, data }, "latest"]);
 const word = (h) => BigInt(h.slice(0, 66));
 const pad = (v) => BigInt(v).toString(16).padStart(64, "0");
 
-// The vault code runs in a Web Worker; each call returns a promise.
-const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+// The vault code runs in a Web Worker; each call returns a promise. If the browser can't start a module worker,
+// the same code runs on the page itself, and if WebAssembly is blocked the page says so instead of staying silent.
 let seq = 1; const pending = new Map();
-let markReady; const ready = new Promise((r) => (markReady = r));
-worker.onmessage = (e) => {
-  const { id, ok, value, error } = e.data;
-  if (id === -1) { if (ok) markReady(); else $("mkInfo").textContent = "Could not load the vault code: " + error; return; }
-  const p = pending.get(id); if (!p) return; pending.delete(id);
-  ok ? p.res(value) : p.rej(new Error(error));
-};
-const vx = new Proxy({}, { get: (_, fn) => (...args) => ready.then(() => new Promise((res, rej) => { const id = seq++; pending.set(id, { res, rej }); worker.postMessage({ id, fn, args }); })) });
+let markReady, markFail; const ready = new Promise((r, f) => { markReady = r; markFail = f; });
+let direct = null; // main-thread fallback
+async function useMainThread(reason) {
+  if (direct) return;
+  try {
+    const m = await import("./pkg/vantyx_wasm.js");
+    await m.default();
+    direct = m; markReady();
+  } catch (e) { markFail(new Error(`${reason}; on the page: ${e.message || e}`)); }
+}
+let worker = null;
+try {
+  worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+  worker.onmessage = (e) => {
+    const { id, ok, value, error } = e.data;
+    if (id === -1) { ok ? markReady() : useMainThread("worker could not load WebAssembly: " + error); return; }
+    const p = pending.get(id); if (!p) return; pending.delete(id);
+    ok ? p.res(value) : p.rej(new Error(error));
+  };
+  worker.onerror = (e) => { worker = null; useMainThread("worker failed: " + (e.message || "error")); };
+} catch (e) { useMainThread("no module worker: " + e.message); }
+setTimeout(() => { if (!direct && worker) { /* still loading after 15 s: try the page itself too */ useMainThread("worker slow"); } }, 15000);
+const runVx = (fn, args) => direct ? Promise.resolve().then(() => direct[fn](...args))
+  : new Promise((res, rej) => { const id = seq++; pending.set(id, { res, rej }); worker.postMessage({ id, fn, args }); });
+const vx = new Proxy({}, { get: (_, fn) => (...args) => ready.then(() => runVx(fn, args)) });
+ready.catch((e) => { $("mk").textContent = "Make a vault"; $("mk").disabled = true; $("mkInfo").innerHTML = `<span class="fail">This browser blocked the vault code</span> (${e.message}). Try a current Chrome, Edge, Firefox or Safari.`; });
 $("mk").disabled = true; $("mk").textContent = "Loading the vault code…";
 ready.then(() => { $("mk").disabled = false; $("mk").textContent = "Make a vault"; });
 
