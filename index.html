@@ -301,7 +301,7 @@ footer a:hover{color:#111}
   </div>
   <h1 class="h"><span style="letter-spacing:-.06em">Offline keys.</span><span style="letter-spacing:-.075em">Quantum-safe.</span><span style="letter-spacing:-.105em">Agents on duty.</span></h1>
   <a class="cta l" href="#download">Download Vantyx Vault</a>
-  <a class="cta d" href="#features">How it works</a>
+  <a class="cta d" href="try/">Try it in your browser</a>
 </header>
 
 <section class="s2">
@@ -343,7 +343,7 @@ footer a:hover{color:#111}
     <article class="card c3">
       <canvas data-vid="assets/c3.mp4" aria-hidden="true"></canvas>
       <div class="ui ch">
-        <span class="t">Daily cap used</span><span class="k">⋮</span>
+        <span class="t">Daily cap used (example)</span><span class="k">⋮</span>
         <span class="v" id="pct">68%</span><span class="vs">3.4 of 5 USDG today</span>
         <div class="lg"><span><i style="background:#c9cbd1"></i>Data</span><span><i style="background:#6b6d73"></i>Gas</span><span><i style="background:#0e0e12"></i>Trades</span></div>
         <div class="bars" id="rbars"></div>
@@ -624,16 +624,16 @@ const ICONS = [
 const TABS = [
   { h: "Keys born offline, kept offline", p: "A 24-word seed phrase made on your own computer gives three post-quantum keys. None of them ever leaves the device.",
     items: [["Seed phrase", "24 words, made with no connection"], ["ML-DSA-65", "Identity signature on every action"], ["Fast or Strict", "You pick how the chain checks approvals"], ["Duress password", "A second password opens a decoy vault"]],
-    title: "Offline signatures this week", tag: "Average", bars: [14, 56, 74, 100, 74, 56, 56], hi: 3, g: 60 },
+    title: "Example: Offline signatures this week", tag: "Average", bars: [14, 56, 74, 100, 74, 56, 56], hi: 3, g: 60 },
   { h: "Agents get an allowance, not your keys", p: "Sign one permission offline: a daily cap, a total cap, an expiry and, if you like, one fixed recipient. The vault contract enforces it.",
     items: [["Daily cap", "Spending stops at the limit you signed"], ["Total cap", "The most it can ever spend"], ["x402 payments", "Agents pay for APIs per call"], ["Scheduled", "Recurring payments on a timer"]],
-    title: "Agent spend vs daily cap", tag: "Daily cap", bars: [40, 48, 62, 70, 96, 30, 22], hi: 4, g: 80 },
+    title: "Example: Agent spend vs daily cap", tag: "Daily cap", bars: [40, 48, 62, 70, 96, 30, 22], hi: 4, g: 80 },
   { h: "A guard that never sleeps", p: "Guardian watches around the clock. If something goes wrong it can do one thing: move everything to the cold address your vault fixed.",
     items: [["Watch 24/7", "Every outflow from the vault"], ["Evacuate", "Destination fixed by your vault"], ["Your rules", "Single and daily outflow limits"], ["Agents off", "Every allowance ends on evacuation"]],
-    title: "Guardian checks per day", tag: "Normal range", bars: [30, 44, 58, 88, 72, 90, 64], hi: 3, g: 50 },
+    title: "Example: Guardian checks per day", tag: "Normal range", bars: [30, 44, 58, 88, 72, 90, 64], hi: 3, g: 50 },
   { h: "Lose the laptop, not the vault", p: "Restore from 24 words or from two of three backup shares on any offline machine, and rotate to fresh keys without moving funds.",
     items: [["Restore", "Same keys from the same 24 words"], ["Shamir 2-of-3", "Any two of three shares recover it"], ["Key rotation", "Fresh one-time keys, same vault"], ["Checksums", "SHA-256 for every download"]],
-    title: "Recovery drills", tag: "Target", bars: [52, 92, 66, 60, 78, 36, 44], hi: 1, g: 30 },
+    title: "Example: Recovery drills", tag: "Target", bars: [52, 92, 66, 60, 78, 36, 44], hi: 1, g: 30 },
 ];
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const gbars = $("gbars"); DAYS.forEach(() => { const b = document.createElement("div"); b.className = "gb"; gbars.appendChild(b); });
