@@ -1,4 +1,3 @@
-import init, * as vx from "./pkg/vantyx_wasm.js";
 import { LIVE } from "./live.js";
 
 const $ = (id) => document.getElementById(id);
@@ -23,14 +22,28 @@ const call = (to, data) => rpc("eth_call", [{ to, data }, "latest"]);
 const word = (h) => BigInt(h.slice(0, 66));
 const pad = (v) => BigInt(v).toString(16).padStart(64, "0");
 
-await init();
+// The vault code runs in a Web Worker; each call returns a promise.
+const worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
+let seq = 1; const pending = new Map();
+let markReady; const ready = new Promise((r) => (markReady = r));
+worker.onmessage = (e) => {
+  const { id, ok, value, error } = e.data;
+  if (id === -1) { if (ok) markReady(); else $("mkInfo").textContent = "Could not load the vault code: " + error; return; }
+  const p = pending.get(id); if (!p) return; pending.delete(id);
+  ok ? p.res(value) : p.rej(new Error(error));
+};
+const vx = new Proxy({}, { get: (_, fn) => (...args) => ready.then(() => new Promise((res, rej) => { const id = seq++; pending.set(id, { res, rej }); worker.postMessage({ id, fn, args }); })) });
+$("mk").disabled = true; $("mk").textContent = "Loading the vault code…";
+ready.then(() => { $("mk").disabled = false; $("mk").textContent = "Make a vault"; });
 
 $("mk").onclick = async () => {
-  $("mk").disabled = true; $("mkInfo").textContent = "Deriving keys and building 1,024 one-time keys…"; await tick();
+  $("mk").disabled = true; $("mk").textContent = "Working…";
   const t = performance.now();
-  words = vx.new_seed();
-  const g = JSON.parse(vx.genesis(words, 0, HEIGHT, LEN));
+  $("mkInfo").textContent = "Step 1 of 2: making 24 words from 256 random bits…";
+  words = await vx.new_seed();
   $("words").innerHTML = words.split(" ").map((w) => `<li>${w}</li>`).join(""); $("words").hidden = false;
+  $("mkInfo").textContent = "Step 2 of 2: deriving ML-DSA-65, ML-KEM-768 and SLH-DSA keys and 1,024 one-time keys…";
+  const g = JSON.parse(await vx.genesis(words, 0, HEIGHT, LEN));
   kv($("gen"), [
     ["Identity fingerprint", fp(g.identity)],
     ["Identity (keccak of ML-DSA key)", g.identity],
@@ -69,10 +82,10 @@ function play(frames) {
 $("sg").onclick = async () => {
   $("sgInfo").textContent = "";
   try {
-    $("sg").disabled = true; $("sgInfo").textContent = "Signing…"; await tick();
+    $("sg").disabled = true; $("sgInfo").textContent = "Signing… (ML-DSA-65 and the hash proof, then checking both)";
     const mode = Number($("mode").value), a = action();
     const vault = LIVE.vault || "0x0000000000000000000000000000000000000001";
-    signed = JSON.parse(vx.sign(words, mode, HEIGHT, LEN, BigInt(CHAIN), vault, 0n, 0, 0, JSON.stringify(a)));
+    signed = JSON.parse(await vx.sign(words, mode, HEIGHT, LEN, BigInt(CHAIN), vault, 0n, 0, 0, JSON.stringify(a)));
     const rows = [
       ["You approve", signed.description],
       ["Action hash", signed.action_hash],
@@ -90,8 +103,8 @@ $("sg").onclick = async () => {
   $("sg").disabled = false;
 };
 
-$("tamper").onclick = () => {
-  const still = vx.tamper_check(words, HEIGHT, LEN, JSON.stringify(signed));
+$("tamper").onclick = async () => {
+  const still = await vx.tamper_check(words, HEIGHT, LEN, JSON.stringify(signed));
   $("tamperOut").innerHTML = still ? '<span class="fail">Still verifies (this should not happen)</span>' : '<span class="pass">Rejected</span>: with one bit of the action changed, the signature no longer matches the root.';
 };
 
@@ -101,7 +114,7 @@ $("cmp").onclick = async () => {
   try {
     const a = action();
     const nonce = Number(word(await call(LIVE.vault, "0xaffed0e0")));
-    const mine = JSON.parse(vx.action_hash(BigInt(CHAIN), LIVE.vault, BigInt(nonce), JSON.stringify(a)));
+    const mine = JSON.parse(await vx.action_hash(BigInt(CHAIN), LIVE.vault, BigInt(nonce), JSON.stringify(a)));
     // actionHash(uint8,bytes)
     const data = mine.data.slice(2);
     const cd = "0x" + LIVE.sel_actionHash + pad(mine.kind) + pad(64) + pad(data.length / 2) + data.padEnd(Math.ceil(data.length / 64) * 64, "0");

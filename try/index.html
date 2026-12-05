@@ -47,7 +47,7 @@ td a{color:var(--blue-d);font-family:var(--mono)}
 <header><a href="../"><img src="../assets/mark-96.png" alt="">Vantyx</a><nav><a href="#chain">On chain</a><a href="../#download">Download</a><a href="https://github.com/vantyxvault/vantyx">GitHub</a></nav></header>
 <main>
   <h1>Try the vault in your browser</h1>
-  <p class="lede">This page runs the same Rust code as the desktop app, compiled to WebAssembly. Nothing is sent anywhere: the seed and keys live only in this tab. It's a demo, so don't put real funds on a seed made here.</p>
+  <p class="lede">This page runs the same Rust code as the desktop app, compiled to WebAssembly. On chain, the contract checks a hash-based proof (Keccak-256, quantum-safe); the ML-DSA-65 signature proves which vault signed and is checked off chain. Nothing is sent anywhere: the seed and keys live only in this tab. It's a demo, so don't put real funds on a seed made here.</p>
 
   <section class="step" id="s1">
     <span class="n">1</span><h2>Make a vault</h2>
@@ -64,7 +64,7 @@ td a{color:var(--blue-d);font-family:var(--mono)}
       <label>Action<select id="kind"><option value="transfer">Send USDG</option><option value="set_allowance">Give an agent an allowance</option><option value="set_guardian">Set the guardian</option></select></label>
     </div>
     <div class="two">
-      <label>Address (recipient, agent or guardian)<input id="addr" value="0x9a3f00000000000000000000000000000000c21e" spellcheck="false"></label>
+      <label>Address (recipient, agent or guardian; the default is an example)<input id="addr" value="0x9a3f00000000000000000000000000000000c21e" spellcheck="false"></label>
       <label>Amount or daily cap (USDG)<input id="amt" value="25"></label>
     </div>
     <div class="row"><button id="sg">Sign</button><span id="sgInfo" class="note"></span></div>

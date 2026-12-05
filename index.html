@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://vantyxvault.com/">
 <meta property="og:url" content="https://vantyxvault.com/">
 <meta property="og:title" content="Vantyx · Offline post-quantum vault with AI agents">
-<meta name="description" content="Vantyx keeps your keys in an offline vault on your own computer, protected by NIST post-quantum signatures (ML-DSA-65, SLH-DSA), while AI agents work online on small allowances you sign once.">
+<meta name="description" content="Vantyx keeps your keys in an offline vault on your own computer, with NIST post-quantum keys (ML-DSA-65, SLH-DSA, ML-KEM-768) and hash-based approvals the contract checks on chain, while AI agents work online on small allowances you sign once.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
@@ -311,7 +311,7 @@ footer a:hover{color:#111}
 
 <section class="s2">
   <h2><span style="letter-spacing:-.13em">The vault that</span><span style="letter-spacing:-.12em">never touches</span><span style="letter-spacing:-.12em">the internet</span></h2>
-  <p>Vantyx makes your seed phrase and post-quantum keys on your own computer, with no connection. AI agents work online on small allowances you sign once, so a hacked server or a phishing page never reaches the vault.</p>
+  <p>Vantyx makes your seed phrase and post-quantum keys on your own computer, with no connection. Each approval carries two proofs: a hash-based one (Keccak-256 hash chain or Winternitz signature) that the contract on Robinhood Chain checks itself, and an ML-DSA-65 signature from the vault's identity that the companion and anyone auditing can check. AI agents work online on small allowances you sign once, so a hacked server or a phishing page never reaches the vault.</p>
   <div class="cards">
     <article class="card c1">
       <canvas data-vid="assets/c1.mp4" aria-hidden="true"></canvas>
@@ -320,7 +320,7 @@ footer a:hover{color:#111}
         <span class="sa-name">Vantyx Vault · offline</span>
         <span class="sa-q">Decoded on this screen before you sign</span>
         <div class="sa-box"><span id="typed"></span><span class="caret"></span></div>
-        <div class="sa-btn" id="saBtn"><svg viewBox="0 0 10 10" fill="none" stroke="#111" stroke-width="1.1"><path d="M2 5.3 4.1 7.4 8 2.8"/></svg>Sign with ML-DSA-65</div>
+        <div class="sa-btn" id="saBtn"><svg viewBox="0 0 10 10" fill="none" stroke="#111" stroke-width="1.1"><path d="M2 5.3 4.1 7.4 8 2.8"/></svg>Sign: hash proof + ML-DSA-65</div>
         <div class="pcur" id="cur1"><svg viewBox="0 0 12 14" style="width:calc(var(--u)*6);height:calc(var(--u)*7)"><path d="M1 1v10.5l3-2.6 2.1 4.2 1.8-.9-2.1-4.1h4Z" fill="#111" stroke="#fff" stroke-width="1"/></svg><span class="who">You</span></div>
       </div>
       <h3 class="ct">Offline Signer</h3>
@@ -599,7 +599,7 @@ const lerpPath = (keys, t) => { // keys: [t, x, y, opacity]
   if (t <= keys[0][0]) return keys[0]; for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const a = keys[i - 1], b = keys[i], k = (t - a[0]) / (b[0] - a[0]), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return [t, a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e, a[3] + (b[3] - a[3]) * e]; }
   return keys[keys.length - 1];
 };
-const TEXT = "Send 500 USDG to 0x9a3f…c21e\nNew address: never used before";
+const TEXT = "Example: send 500 USDG to 0x9a3f…c21e\nNew address: never used before";
 // card-local coordinates in design units, relative to each UI box
 const P1 = [[0, 108, 108, 1], [1.1, 108, 110, 1], [1.7, 80, 128, 1], [2.2, 68, 142, 1], [2.6, 74, 141, 1], [3.0, 66, 144, 1], [3.6, 68, 143, 1], [4.2, 71, 141, 1], [4.6, 69, 148, 1], [5.1, 96, 130, 1], [5.6, 110, 108, 1], [7, 108, 108, 1]];
 const P2 = [[0, 70, 30, 0], [3.6, 70, 30, 0], [3.9, 70, 30, 1], [4.4, 74, 102, 1], [4.9, 80, 108, 1], [5.4, 126, 104, 1], [5.9, 128, 100, 1], [6.2, 128, 100, 0], [7, 70, 30, 0]];
