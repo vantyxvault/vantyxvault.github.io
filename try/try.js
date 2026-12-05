@@ -123,7 +123,7 @@ async function live() {
     const usdg = word(bal);
     kv($("live"), [
       ["Contract", `<a href="${EXPLORER}/address/${LIVE.vault}" target="_blank" rel="noopener">${LIVE.vault}</a>`],
-      ["Source code", `<a href="${EXPLORER}/address/${LIVE.vault}?tab=contract" target="_blank" rel="noopener">verified on the explorer</a>`],
+      ["Source code", `<a href="https://repo.sourcify.dev/4663/${LIVE.vault}" target="_blank" rel="noopener">verified on Sourcify (exact match)</a> · <a href="https://github.com/vantyxvault/vantyx/blob/main/contracts/src/VantyxVault.sol" target="_blank" rel="noopener">GitHub</a>`],
       ["Identity fingerprint", fp(identity)],
       ["Mode now", Number(word(mode)) === 0 ? "Fast" : "Strict"],
       ["Owner actions run", Number(word(nonce))],
