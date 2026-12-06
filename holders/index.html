@@ -53,11 +53,13 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <li>Your wallet signs one message that names your GitHub username. It's a signature only: no transaction, no fee, nothing leaves your wallet.</li>
       <li>We check the token balance of that wallet on chain. At or above the minimum, GitHub sends your account an invitation to the repository.</li>
       <li>Accept it at github.com (or from the email GitHub sends). Access is read-only.</li>
-      <li>Every few hours we check again. If the balance drops below the minimum, access is removed; hold again and sign again to get it back.</li>
+      <li>Every 30 minutes we check again. If the balance drops below the minimum, access is removed. When the wallet holds the minimum again, access comes back on the next check.</li>
       <li>One wallet unlocks one GitHub account. Signing for a new username moves the access there.</li>
     </ol>
+    <p style="margin:12px 0 0;color:var(--mut);font-size:14px">No invitation, or lost access you should have? Chat with support from the button at the bottom right and include your GitHub username.</p>
   </section>
 </main>
 <script src="holders.js?v=1"></script>
+<script src="/assets/support.js?v=3" defer></script>
 </body>
 </html>
