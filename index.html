@@ -660,7 +660,7 @@ const I = {
   base: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="5.6"/><path d="M4 8.8 6.2 6.6l1.6 1.5L10.2 5.3"/></svg>',
   quill: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 12C4 7 7 3.5 12.3 1.7 11.5 7 8 10.5 2 12Zm0 0 6-6"/></svg>',
 };
-const L = ["ML-DSA-65 · FIPS 204", "SLH-DSA-128s · FIPS 205", "ML-KEM-768 · FIPS 203", "BIP-39 seed phrase", "Argon2id", "AES-256-GCM", "Shamir 2-of-3", "x402"].map((t, i) => `<span class="mi${i % 3 === 2 ? " mono" : ""}">${t}</span>`).join("");
+const L = ["ML-DSA-65 · FIPS 204", "SLH-DSA-128s · FIPS 205", "ML-KEM-768 · FIPS 203", "BIP-39 seed phrase", "Argon2id", "XChaCha20-Poly1305", "Shamir 2-of-3", "x402"].map((t, i) => `<span class="mi${i % 3 === 2 ? " mono" : ""}">${t}</span>`).join("");
 $("mtrack").innerHTML = L + L.replace(/class="mi/g, 'aria-hidden="true" class="mi') + L.replace(/class="mi/g, 'aria-hidden="true" class="mi') + L.replace(/class="mi/g, 'aria-hidden="true" class="mi');
 
 /* ============ card UI, driven by the hero video's clock so everything shares the 7 s cycle ============ */
