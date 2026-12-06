@@ -331,7 +331,7 @@ footer a:hover{color:#111}
   <div class="bar">
     <span class="new">New</span>
     <svg class="bi" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 3.5h7.5M2 7h5M2 10.5h3.5"/><path d="M9.5 8.5v4M7.5 10.5h4"/><rect x="1" y="1.5" width="10" height="11" rx="1.5" opacity=".0"/></svg>
-    <span class="bt1">Vantyx Vault 0.1.0 is out, free to download</span>
+    <span class="bt1">Vantyx Vault <span data-ver-plain>0.1.0</span> is out, free to download</span>
     <span class="vdiv"></span>
     <span class="avs fips"><i>203</i><i>204</i><i>205</i></span>
     <span class="bt2">NIST post-quantum</span>
@@ -739,6 +739,7 @@ fetch("/download/latest.json", { cache: "no-cache" }).then((r) => r.ok && r.json
   if (!L || !L.files) return;
   document.querySelectorAll("[data-dl]").forEach((a) => { const u = a.dataset.dl === "sums" ? L.sums : L.files[a.dataset.dl]; if (u) a.href = u; });
   document.querySelectorAll("[data-ver]").forEach((e) => (e.textContent = "v" + L.version));
+  document.querySelectorAll("[data-ver-plain]").forEach((e) => (e.textContent = L.version));
   const c = document.querySelector("[data-shasum]"); if (c && L.files.dmg) c.textContent = "shasum -a 256 " + L.files.dmg.split("/").pop();
 }).catch(() => {});
 </script>
