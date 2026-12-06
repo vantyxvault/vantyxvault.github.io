@@ -208,6 +208,17 @@ footer a:hover{color:#111}
 .os code{font:400 calc(var(--u)*5.4) var(--mono);color:#111;background:#f2f4f8;padding:calc(var(--u)*2) calc(var(--u)*4);align-self:flex-start}
 .getbtns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3)}.getbtns a{font:500 calc(var(--u)*5.4) var(--mono);color:#fff;background:var(--blue);padding:calc(var(--u)*3) calc(var(--u)*6);text-decoration:none;transition:background .2s var(--ease)}.getbtns a+a{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.getbtns a:hover{background:#2f5fae;color:#fff}.verify a{color:var(--blue)}
 .os em{font:400 calc(var(--u)*4.8) var(--mono);font-style:normal;color:var(--blue);margin-top:auto;padding-top:calc(var(--u)*6);letter-spacing:.04em}
+.holdsec{position:relative;display:grid;grid-template-columns:1fr 1.15fr;gap:calc(var(--u)*30);align-items:center;padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
+.holdsec .sec-p{margin-top:calc(var(--u)*14)}
+.perks{list-style:none;counter-reset:pk;padding:0;margin:calc(var(--u)*18) 0 0;display:grid;gap:calc(var(--u)*10)}
+.perks li{counter-increment:pk;display:grid;grid-template-columns:calc(var(--u)*16) 1fr;gap:calc(var(--u)*6);font:400 calc(var(--u)*6.8) var(--sans);line-height:1.55;color:var(--gray)}
+.perks li::before{content:counter(pk,decimal-leading-zero);font:500 calc(var(--u)*5.6) var(--mono);color:var(--blue);padding-top:calc(var(--u)*.8)}
+.perks b{color:var(--ink,#111);font-weight:600}
+.hl-go{display:inline-block;margin-top:calc(var(--u)*18);background:var(--blue);color:#fff;font:500 calc(var(--u)*5.6) var(--mono);padding:calc(var(--u)*5) calc(var(--u)*10);text-decoration:none}
+.hl-go:hover{background:var(--blue-d,#2f5fae)}
+.hl-cap{font:400 calc(var(--u)*6.2) var(--sans);line-height:1.55;color:rgba(255,255,255,.8);margin:calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*14)}
+[data-theme=dark] .perks b{color:#e6edfb}
+@media (max-width:760px){.holdsec{grid-template-columns:1fr;padding:calc(var(--u)*40) calc(var(--u)*22);gap:calc(var(--u)*22)}.perks li{font-size:calc(var(--u)*9);grid-template-columns:calc(var(--u)*22) 1fr}.perks li::before{font-size:calc(var(--u)*8)}.hl-go{font-size:calc(var(--u)*9);padding:calc(var(--u)*8) calc(var(--u)*14)}.hl-cap{font-size:calc(var(--u)*8.5)}}
 .howsec{position:relative;padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
 .howsec>.sec-p{max-width:calc(var(--u)*360);margin-top:calc(var(--u)*14)}
 .hcards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*12);margin-top:calc(var(--u)*30)}
@@ -481,6 +492,24 @@ footer a:hover{color:#111}
       <p>No warning. Pick the package for your system.</p>
       <ol><li>AppImage: <code>chmod +x</code>, then run it</li><li>Ubuntu, Debian: <code>sudo apt install ./….deb</code></li><li>Fedora: <code>sudo dnf install ./….rpm</code></li></ol>
     </article>
+  </div>
+</section>
+
+<section class="holdsec" id="holders">
+  <div class="hl-text">
+    <h2 class="sec-h rv">What holders<br>get</h2>
+    <p class="sec-p rv">The source code is for token holders. Hold the minimum and you can read every line yourself, so you never have to take our word that there is no backdoor.</p>
+    <ol class="perks rv">
+      <li><span><b>The full source on GitHub.</b> The offline vault, the companion, the contract and the post-quantum core, line by line.</span></li>
+      <li><span><b>The holders repo.</b> The roadmap, early builds and dev notes before they ship.</span></li>
+      <li><span><b>Guardian Pro, free.</b> AI agents and the hosted 24/7 Guardian while your vault holds the minimum.</span></li>
+      <li><span><b>Nothing to claim.</b> Checked on chain every 30 minutes. Access ends below the minimum and comes back when you hold again.</span></li>
+    </ol>
+    <a class="hl-go rv" href="holders/">Get GitHub access</a>
+  </div>
+  <div class="hc hl-vid rv">
+    <div class="hv"><video data-howto="holders" muted loop playsinline preload="none" poster="assets/howto-holders.jpg?v=1" aria-label="How a holder gets read access to the source code on GitHub"></video></div>
+    <p class="hl-cap">Type your GitHub username, sign once with the wallet that holds the token, accept the invitation, read the code.</p>
   </div>
 </section>
 
@@ -778,7 +807,7 @@ document.querySelectorAll("#proPlan .how button").forEach((b) => b.addEventListe
   document.querySelectorAll("#proPlan .how button").forEach((o) => { o.classList.toggle("on", o === b); o.setAttribute("aria-selected", o === b); });
   $("proPlan").classList.toggle("holding", b.dataset.how === "hold");
 }));
-document.querySelectorAll(".dl .rv, .howsec .rv, .price .rv").forEach((el, i) => { el.style.transitionDelay = (i % 6) * 60 + "ms"; io.observe(el); });
+document.querySelectorAll(".dl .rv, .howsec .rv, .holdsec .rv, .price .rv").forEach((el, i) => { el.style.transitionDelay = (i % 6) * 60 + "ms"; io.observe(el); });
 
 })();
 </script>
@@ -814,6 +843,6 @@ fetch("/api/token", { cache: "no-cache" }).then((r) => r.ok && r.json()).then((t
   chip.hidden = false; document.body.classList.add("ca-live");
 }).catch(() => {});
 </script>
-<script src="/assets/support.js?v=3" defer></script>
+<script src="/assets/support.js?v=4" defer></script>
 </body>
 </html>
