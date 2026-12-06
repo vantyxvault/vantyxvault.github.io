@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://vantyxvault.com/">
 <meta property="og:url" content="https://vantyxvault.com/">
 <meta property="og:title" content="Vantyx · Offline post-quantum vault with AI agents">
-<meta name="description" content="Vantyx keeps your keys in an offline vault on your own computer, with NIST post-quantum keys (ML-DSA-65, SLH-DSA, ML-KEM-768) and hash-based approvals the contract checks on chain, while AI agents work online on small allowances you sign once.">
+<meta name="description" content="Vantyx keeps your keys in an offline vault on your own computer, with NIST post-quantum keys (ML-DSA-65, SLH-DSA, ML-KEM-768) and hash-based approvals the contract checks on chain, while AI agents work online on small allowances you sign once. Live on Robinhood Chain, and works on Ethereum, Base, Arbitrum, OP Mainnet, BNB Chain and Polygon.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="icon" href="favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png?v=2"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
@@ -405,7 +405,7 @@ footer a:hover{color:#111}
 
 <section class="s2">
   <h2><span style="letter-spacing:-.13em">The vault that</span><span style="letter-spacing:-.12em">never touches</span><span style="letter-spacing:-.12em">the internet</span></h2>
-  <p>Vantyx makes your seed phrase and post-quantum keys on your own computer, with no connection. The contract checks a hash-based proof for every approval, and AI agents work online on small allowances you sign once.</p>
+  <p>Vantyx makes your seed phrase and post-quantum keys on your own computer, with no connection. The contract checks a hash-based proof for every approval, and AI agents work online on small allowances you sign once. Live on Robinhood Chain; the same vault also works on Ethereum, Base, Arbitrum, OP Mainnet, BNB Chain and Polygon.</p>
   <div class="cards">
     <article class="card c1">
       <canvas data-vid="assets/c1.mp4" aria-hidden="true"></canvas>
@@ -582,7 +582,7 @@ footer a:hover{color:#111}
   </div>
   <div class="plans">
     <div class="plan rv"><h3>Core</h3><div class="amt">$0<small>forever</small></div><p class="sub">The offline vault and its post-quantum keys.</p>
-      <ul><li>24-word seed, made offline</li><li>ML-DSA-65, SLH-DSA and ML-KEM-768 keys</li><li>Duress password and decoy vault</li><li>Every action shown in plain words</li><li>Shamir 2-of-3 backup</li><li>Send USDG, fast or strict mode</li></ul><a href="#download"><span>Download</span></a></div>
+      <ul><li>24-word seed, made offline</li><li>ML-DSA-65, SLH-DSA and ML-KEM-768 keys</li><li>Duress password and decoy vault</li><li>Every action shown in plain words</li><li>Shamir 2-of-3 backup</li><li>Send stablecoins, the network coin or any token, fast or strict</li></ul><a href="#download"><span>Download</span></a></div>
     <div class="plan hot rv" id="proPlan"><h3>Guardian Pro</h3>
       <div class="how" role="tablist" aria-label="How to get Guardian Pro"><button class="on" data-how="pay" role="tab" aria-selected="true">Pay</button><button data-how="hold" role="tab" aria-selected="false">Hold the token</button></div>
       <div class="amt pay" data-m="$19" data-y="$190">$19<small data-m="/ month" data-y="/ year">/ month</small></div>
@@ -811,8 +811,8 @@ const TABS = [
   { h: "Agents get an allowance, not your keys", p: "Sign one permission offline: a daily cap, a total cap, an expiry and, if you like, one fixed recipient. The vault contract enforces it.",
     items: [["Daily cap", "Spending stops at the limit you signed"], ["Total cap", "The most it can ever spend"], ["x402 payments", "Agents pay for APIs per call"], ["Scheduled", "Recurring payments on a timer"]],
     title: "Example: Agent spend vs daily cap", tag: "Daily cap", bars: [40, 48, 62, 70, 96, 30, 22], hi: 4, g: 80 },
-  { h: "A guard that never sleeps", p: "Guardian watches around the clock. If something goes wrong it can do one thing: move the vault’s USDG, Vantyx tokens and ETH to the cold address your vault signed.",
-    items: [["Watch 24/7", "Every USDG outflow from the vault"], ["Evacuate", "Destination signed by your vault"], ["Your rules", "Single and daily outflow limits"], ["Agents off", "Every allowance ends on evacuation"]],
+  { h: "A guard that never sleeps", p: "Guardian watches around the clock. If something goes wrong it can do one thing: move the vault’s stablecoins, its Vantyx tokens and the network coin to the cold address your vault signed.",
+    items: [["Watch 24/7", "Every stablecoin outflow from the vault"], ["Evacuate", "Destination signed by your vault"], ["Your rules", "Single and daily outflow limits"], ["Agents off", "Every allowance ends on evacuation"]],
     title: "Example: Guardian checks per day", tag: "Normal range", bars: [30, 44, 58, 88, 72, 90, 64], hi: 3, g: 50 },
   { h: "Lose the laptop, not the vault", p: "Restore from 24 words or from two of three backup shares on any offline machine, and rotate to fresh keys without moving funds.",
     items: [["Restore", "Same keys from the same 24 words"], ["Shamir 2-of-3", "Any two of three shares recover it"], ["Key rotation", "Fresh one-time keys, same vault"], ["Checksums", "SHA-256 for every download"]],
