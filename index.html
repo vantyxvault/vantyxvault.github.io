@@ -208,15 +208,21 @@ footer a:hover{color:#111}
 .os code{font:400 calc(var(--u)*5.4) var(--mono);color:#111;background:#f2f4f8;padding:calc(var(--u)*2) calc(var(--u)*4);align-self:flex-start}
 .getbtns{display:flex;flex-wrap:wrap;gap:calc(var(--u)*3)}.getbtns a{font:500 calc(var(--u)*5.4) var(--mono);color:#fff;background:var(--blue);padding:calc(var(--u)*3) calc(var(--u)*6);text-decoration:none;transition:background .2s var(--ease)}.getbtns a+a{background:#fff;color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.getbtns a:hover{background:#2f5fae;color:#fff}.verify a{color:var(--blue)}
 .os em{font:400 calc(var(--u)*4.8) var(--mono);font-style:normal;color:var(--blue);margin-top:auto;padding-top:calc(var(--u)*6);letter-spacing:.04em}
-.howto{justify-self:start;align-self:flex-start;text-align:left;margin-top:calc(var(--u)*3);padding:0;background:none;border:0;font:500 calc(var(--u)*5.2) var(--mono);color:var(--blue);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.howto:hover{color:var(--ink,#111)}
-#howtoDlg{margin:auto;inset:0;max-height:none;overflow:visible;border:0;padding:0;background:#08101f;width:min(92vw,1100px);border-radius:14px;box-shadow:0 40px 120px rgba(0,0,0,.6)}
-#howtoDlg::backdrop{background:rgba(8,16,31,.78)}
-#howtoDlg video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#08101f}
-#howtoDlg .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#132a55;font:500 22px/40px Inter,sans-serif;cursor:pointer}
-@media (max-width:760px){.howto{font-size:calc(var(--u)*9)}}
+.howsec{position:relative;padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
+.howsec>.sec-p{max-width:calc(var(--u)*360);margin-top:calc(var(--u)*14)}
+.hcards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*12);margin-top:calc(var(--u)*30)}
+.hc{background:var(--navy);color:#fff;overflow:hidden;display:flex;flex-direction:column}
+.hv{position:relative;aspect-ratio:1240/780;background:#0e1d3c;overflow:hidden}
+.hv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.hc h3{font:400 calc(var(--u)*8.9) var(--sans);letter-spacing:-.01em;margin:calc(var(--u)*14) calc(var(--u)*15) 0}
+.hc>p{font:400 calc(var(--u)*6.6) var(--sans);line-height:1.55;color:rgba(255,255,255,.78);margin:calc(var(--u)*5) calc(var(--u)*15) 0}
+.hc ol{margin:calc(var(--u)*10) calc(var(--u)*15) calc(var(--u)*16);padding-left:calc(var(--u)*11);display:grid;gap:calc(var(--u)*5);font:400 calc(var(--u)*6.6) var(--sans);line-height:1.5;color:#fff}
+.hc ol li::marker{font-family:var(--mono);color:rgba(255,255,255,.7)}
+.hc code{font:400 .92em var(--mono);background:rgba(255,255,255,.12);padding:0 .3em;white-space:nowrap}
+@media (max-width:760px){.howsec{padding:calc(var(--u)*40) calc(var(--u)*22)}.howsec>.sec-p{max-width:none}.hcards{grid-template-columns:1fr;gap:calc(var(--u)*14)}
+  .hc h3{font-size:calc(var(--u)*14);margin:calc(var(--u)*14) calc(var(--u)*14) 0}.hc>p,.hc ol{font-size:calc(var(--u)*9)}.hc>p{margin:calc(var(--u)*5) calc(var(--u)*14) 0}.hc ol{margin:calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*16);padding-left:calc(var(--u)*16)}}
 .verify{grid-column:1 / -1;margin-top:calc(var(--u)*4);font:400 calc(var(--u)*6.2) var(--sans);color:var(--gray);line-height:1.6;border-top:1px solid var(--rail);padding-top:calc(var(--u)*10)}
-.verify.first{border-top:0;padding-top:0;margin-top:0}.verify b{color:var(--ink,#111);font-weight:600}
+.verify b{color:var(--ink,#111);font-weight:600}
 .verify code{font:400 calc(var(--u)*5.6) var(--mono);color:#111}
 /* ---------------- pricing ---------------- */
 .price{padding:calc(var(--u)*56) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
@@ -433,12 +439,36 @@ footer a:hover{color:#111}
     <div class="qr-cap rv"><span id="qrFrame">frame 1 / 7</span><span>3,309 B · ML-DSA-65</span></div>
   </div>
   <div class="oslist">
-    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4.1ZM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4Z"/></svg><b>macOS</b><span>One universal app for every Apple Silicon Mac (M1 and newer) and Intel Macs.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_universal.dmg" data-dl="dmg" download>Download .dmg</a></div><button class="howto" type="button" data-howto="mac" aria-label="Watch how to open it on a Mac">How to open it</button><em><span data-ver>v0.1.0</span> · FREE</em></div>
-    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.4 10.4 4.4v7.1H3Zm8.3-1.1L21 3v8.5h-9.7ZM3 12.4h7.4v7.1L3 18.5Zm8.3 0H21V21l-9.7-1.3Z"/></svg><b>Windows</b><span>Windows 10 and 11, as an MSI or a setup program.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_x64-setup.exe" data-dl="exe" download>Setup .exe</a><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_x64_en-US.msi" data-dl="msi" download>.msi</a></div><button class="howto" type="button" data-howto="win" aria-label="Watch how to install it on Windows">How to open it</button><em><span data-ver>v0.1.0</span> · FREE</em></div>
-    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-2.2 0-3.4 1.9-3.4 4.6 0 1.3.3 2.3-.4 3.6-.8 1.4-2.6 3.5-2.6 6.2 0 .8.2 1.4.5 1.9-.6.4-1.4.6-1.6 1.2-.3.8.6 1.5 2.1 1.9 1.1.3 1.9.6 2.6.6.6 0 1-.3 1.3-.7.4.1.9.1 1.5.1s1.1 0 1.5-.1c.3.4.7.7 1.3.7.7 0 1.5-.3 2.6-.6 1.5-.4 2.4-1.1 2.1-1.9-.2-.6-1-.8-1.6-1.2.3-.5.5-1.1.5-1.9 0-2.7-1.8-4.8-2.6-6.2-.7-1.3-.4-2.3-.4-3.6C15.4 3.9 14.2 2 12 2Zm-1.4 4.2c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1Zm2.8 0c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1ZM12 9.4c.8 0 1.9.6 1.9 1s-1.1 1-1.9 1-1.9-.6-1.9-1 1.1-1 1.9-1Z"/></svg><b>Linux</b><span>Runs on any modern distribution. The AppImage is the recommended download, no root needed.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_amd64.AppImage" data-dl="appimage" download>.AppImage</a><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_amd64.deb" data-dl="deb" download>.deb</a><a href="/download/v0.1.0/Vantyx.Vault-0.1.0-1.x86_64.rpm" data-dl="rpm" download>.rpm</a></div><button class="howto" type="button" data-howto="linux" aria-label="Watch how to install it on Linux">How to open it</button><em><span data-ver>v0.1.0</span> · FREE</em></div>
+    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4.1ZM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4Z"/></svg><b>macOS</b><span>One universal app for every Apple Silicon Mac (M1 and newer) and Intel Macs.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_universal.dmg" data-dl="dmg" download>Download .dmg</a></div><em><span data-ver>v0.1.0</span> · FREE</em></div>
+    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.4 10.4 4.4v7.1H3Zm8.3-1.1L21 3v8.5h-9.7ZM3 12.4h7.4v7.1L3 18.5Zm8.3 0H21V21l-9.7-1.3Z"/></svg><b>Windows</b><span>Windows 10 and 11, as an MSI or a setup program.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_x64-setup.exe" data-dl="exe" download>Setup .exe</a><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_x64_en-US.msi" data-dl="msi" download>.msi</a></div><em><span data-ver>v0.1.0</span> · FREE</em></div>
+    <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-2.2 0-3.4 1.9-3.4 4.6 0 1.3.3 2.3-.4 3.6-.8 1.4-2.6 3.5-2.6 6.2 0 .8.2 1.4.5 1.9-.6.4-1.4.6-1.6 1.2-.3.8.6 1.5 2.1 1.9 1.1.3 1.9.6 2.6.6.6 0 1-.3 1.3-.7.4.1.9.1 1.5.1s1.1 0 1.5-.1c.3.4.7.7 1.3.7.7 0 1.5-.3 2.6-.6 1.5-.4 2.4-1.1 2.1-1.9-.2-.6-1-.8-1.6-1.2.3-.5.5-1.1.5-1.9 0-2.7-1.8-4.8-2.6-6.2-.7-1.3-.4-2.3-.4-3.6C15.4 3.9 14.2 2 12 2Zm-1.4 4.2c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1Zm2.8 0c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1ZM12 9.4c.8 0 1.9.6 1.9 1s-1.1 1-1.9 1-1.9-.6-1.9-1 1.1-1 1.9-1Z"/></svg><b>Linux</b><span>Runs on any modern distribution. The AppImage is the recommended download, no root needed.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_amd64.AppImage" data-dl="appimage" download>.AppImage</a><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_amd64.deb" data-dl="deb" download>.deb</a><a href="/download/v0.1.0/Vantyx.Vault-0.1.0-1.x86_64.rpm" data-dl="rpm" download>.rpm</a></div><em><span data-ver>v0.1.0</span> · FREE</em></div>
     <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3.5 4.5h17v15h-17Z M7 9l3 3-3 3 M12.5 15H17"/></svg><b>Command line</b><span>The online half in one command: relayer, agents, Guardian and a local dashboard. Runs on Windows, macOS and Linux.</span><code>npx vantyx-cli companion</code><div class="getbtns"><a href="https://www.npmjs.com/package/vantyx-cli" target="_blank" rel="noopener">npm package</a><a href="https://github.com/vantyxvault/vantyx/tree/main/companion#readme" target="_blank" rel="noopener">Commands</a></div><em>NODE 22+ · FREE</em></div>
     <p class="verify rv">Every release ships with a <a href="/download/v0.1.0/SHA256SUMS" data-dl="sums">SHA256SUMS</a> file. Check a download before you run it: <code data-shasum>shasum -a 256 Vantyx.Vault_0.1.0_universal.dmg</code>.</p>
-    <p class="verify first rv"><b>Opening it the first time.</b> The app is not code-signed yet, so your computer warns before the first launch. <b>Mac:</b> if it says the app "can't be opened", click Done, then go to System Settings → Privacy &amp; Security, scroll down and click <i>Open Anyway</i> next to Vantyx Vault. <b>Windows:</b> on the blue or red SmartScreen screen, click <i>More info</i>, then <i>Run anyway</i>. Check the SHA256 above first, so you know the file is the one we published. Signed builds are on the way.</p>
+  </div>
+</section>
+
+<section class="howsec" id="first-open">
+  <h2 class="sec-h rv">Open it the<br>first time</h2>
+  <p class="sec-p rv">Vantyx Vault isn't signed by Apple or Microsoft yet, so your computer asks once before the first launch. Check the SHA-256 above, then follow the steps for your system.</p>
+  <div class="hcards">
+    <article class="hc rv">
+      <div class="hv"><video data-howto="mac" muted loop playsinline preload="none" poster="assets/howto-mac.jpg?v=1" aria-label="macOS: how to open Vantyx Vault the first time"></video></div>
+      <h3>macOS</h3>
+      <p>macOS asks once, then it opens normally.</p>
+      <ol><li>Drag Vantyx Vault into Applications and open it</li><li>macOS can't check it yet: click <b>Done</b></li><li>System Settings → Privacy &amp; Security → <b>Open Anyway</b></li></ol>
+    </article>
+    <article class="hc rv">
+      <div class="hv"><video data-howto="win" muted loop playsinline preload="none" poster="assets/howto-win.jpg?v=1" aria-label="Windows: how to open Vantyx Vault the first time"></video></div>
+      <h3>Windows</h3>
+      <p>SmartScreen asks once, then it installs.</p>
+      <ol><li>Open the setup .exe you downloaded</li><li>On the SmartScreen screen, click <b>More info</b></li><li>Check the file name, then click <b>Run anyway</b></li></ol>
+    </article>
+    <article class="hc rv">
+      <div class="hv"><video data-howto="linux" muted loop playsinline preload="none" poster="assets/howto-linux.jpg?v=1" aria-label="Linux: how to open Vantyx Vault the first time"></video></div>
+      <h3>Linux</h3>
+      <p>No warning. Pick the package for your system.</p>
+      <ol><li>AppImage: <code>chmod +x</code>, then run it</li><li>Ubuntu, Debian: <code>sudo apt install ./….deb</code></li><li>Fedora: <code>sudo dnf install ./….rpm</code></li></ol>
+    </article>
   </div>
 </section>
 
@@ -736,7 +766,7 @@ document.querySelectorAll("#proPlan .how button").forEach((b) => b.addEventListe
   document.querySelectorAll("#proPlan .how button").forEach((o) => { o.classList.toggle("on", o === b); o.setAttribute("aria-selected", o === b); });
   $("proPlan").classList.toggle("holding", b.dataset.how === "hold");
 }));
-document.querySelectorAll(".dl .rv, .price .rv").forEach((el, i) => { el.style.transitionDelay = (i % 6) * 60 + "ms"; io.observe(el); });
+document.querySelectorAll(".dl .rv, .howsec .rv, .price .rv").forEach((el, i) => { el.style.transitionDelay = (i % 6) * 60 + "ms"; io.observe(el); });
 
 })();
 </script>
@@ -750,17 +780,13 @@ fetch("/download/latest.json", { cache: "no-cache" }).then((r) => r.ok && r.json
   const c = document.querySelector("[data-shasum]"); if (c && L.files.dmg) c.textContent = "shasum -a 256 " + L.files.dmg.split("/").pop();
 }).catch(() => {});
 </script>
-<dialog id="howtoDlg" aria-label="How to open Vantyx Vault"><button class="x" type="button" aria-label="Close">×</button><video id="howtoVid" controls playsinline muted loop preload="none"></video></dialog>
 <script>
-/* "How to open it": a short silent walkthrough per OS, in a dialog */
-(() => { const d = document.getElementById("howtoDlg"), v = document.getElementById("howtoVid");
-  const webm = !!v.canPlayType('video/webm; codecs="vp9"');
-  document.querySelectorAll("[data-howto]").forEach((b) => b.addEventListener("click", () => {
-    v.src = "assets/install-" + b.dataset.howto + (webm ? ".webm" : ".mp4") + "?v=1"; d.showModal(); v.currentTime = 0; v.play().catch(() => {}); }));
-  const close = () => { v.pause(); d.close(); };
-  d.querySelector(".x").addEventListener("click", close);
-  d.addEventListener("click", (e) => { if (e.target === d) close(); });
-  d.addEventListener("close", () => v.pause());
+/* first-launch walkthroughs: play while on screen, pause when not; a still frame for reduced motion */
+(() => { const webm = !!document.createElement("video").canPlayType('video/webm; codecs="vp9"');
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target;
+    if (e.isIntersecting) { if (!v.src) v.src = "assets/howto-" + v.dataset.howto + (webm ? ".webm" : ".mp4") + "?v=1"; if (!still) v.play().catch(() => {}); } else v.pause(); }), { threshold: .35 });
+  document.querySelectorAll("video[data-howto]").forEach((v) => { if (still) v.controls = true; io.observe(v); });
 })();
 </script>
 <script src="/assets/support.js?v=3" defer></script>
