@@ -294,6 +294,13 @@ footer a:hover{color:#111}
 
 /* ---------------- theme toggle + dark mode ---------------- */
 .tt{position:absolute;top:calc(var(--u)*10);left:calc(var(--u)*564);width:calc(var(--u)*14);height:calc(var(--u)*14);display:grid;place-items:center;color:#fff;border:1px solid rgba(255,255,255,.4);transition:background .3s var(--ease),border-color .3s var(--ease)}
+.cachip{position:absolute;top:calc(var(--u)*10);left:calc(var(--u)*150);height:calc(var(--u)*14);display:flex;align-items:center;gap:calc(var(--u)*4);padding:0 calc(var(--u)*2) 0 calc(var(--u)*6);border:1px solid rgba(255,255,255,.45);color:#fff;font:400 calc(var(--u)*5.4) var(--mono);z-index:4}
+.cachip .k{opacity:.7}.cachip code{font:inherit;letter-spacing:.02em}
+.cachip button{display:grid;place-items:center;width:calc(var(--u)*10);height:calc(var(--u)*10);padding:0;background:none;border:0;color:#fff;cursor:pointer}
+.cachip button svg{width:calc(var(--u)*6);height:calc(var(--u)*6);fill:none;stroke:currentColor;stroke-width:1.7}
+.cachip button.ok{color:#d4e2f6}
+.cachip a{height:calc(var(--u)*10);display:grid;place-items:center;padding:0 calc(var(--u)*5);background:#fff;color:#2f5fae;font:500 calc(var(--u)*5.2) var(--mono);text-decoration:none}
+.cachip a:hover{background:#e8effb}
 .soc{position:absolute;top:calc(var(--u)*10);width:calc(var(--u)*14);height:calc(var(--u)*14);display:grid;place-items:center;color:#fff;border:0;transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .soc:hover{opacity:.8;transform:translateY(-1px)}.soc svg{width:calc(var(--u)*12.4);height:calc(var(--u)*12.4);display:block}
 .soc.sx{left:calc(var(--u)*528)}.soc.sg{left:calc(var(--u)*546)}
@@ -316,6 +323,10 @@ footer a:hover{color:#111}
 @media (max-width:760px){
   .tt{left:auto;right:calc(var(--u)*86)}
   .soc.sx{left:auto;right:calc(var(--u)*122)}.soc.sg{left:auto;right:calc(var(--u)*104)}
+  .cachip{top:calc(var(--u)*40);left:calc(var(--u)*20);height:calc(var(--u)*22);font-size:calc(var(--u)*9);gap:calc(var(--u)*6);padding:0 calc(var(--u)*3) 0 calc(var(--u)*9)}
+  .cachip button{width:calc(var(--u)*16);height:calc(var(--u)*16)}.cachip button svg{width:calc(var(--u)*10);height:calc(var(--u)*10)}
+  .cachip a{height:calc(var(--u)*16);font-size:calc(var(--u)*8.5);padding:0 calc(var(--u)*8)}
+  body.ca-live .bar .avs,body.ca-live .bar .bt2{display:none}
   /* the feast sits under the type on phones: a navy wash top and bottom keeps both lines readable */
   .band::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(22,48,95,.78) 0%,rgba(22,48,95,.25) 30%,rgba(22,48,95,0) 45%,rgba(22,48,95,.35) 62%,rgba(22,48,95,.88) 100%)}
 }
@@ -329,6 +340,7 @@ footer a:hover{color:#111}
   <div class="hl" style="top:calc(var(--u)*33)"></div><div class="hl" style="top:calc(var(--u)*62)"></div>
   <nav class="nav" aria-label="Main">
     <a class="logo" href="#" aria-label="Vantyx home"><img src="assets/mark-96.png?v=2" alt="">Vantyx</a>
+    <div class="cachip" id="caChip" hidden><span class="k">CA</span><code id="caShort"></code><button type="button" id="caCopy" aria-label="Copy the contract address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button><a id="caBuy" target="_blank" rel="noopener">Buy</a></div>
     <div class="links">
       <a href="#features" style="left:calc(var(--u)*396)">Vault<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4 5 6.5 7.5 4"/></svg></a>
       <a href="#agents" style="left:calc(var(--u)*426)">Agents<svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 4 5 6.5 7.5 4"/></svg></a>
@@ -788,6 +800,19 @@ fetch("/download/latest.json", { cache: "no-cache" }).then((r) => r.ok && r.json
     if (e.isIntersecting) { if (!v.src) v.src = "assets/howto-" + v.dataset.howto + (webm ? ".webm" : ".mp4") + "?v=2"; if (!still) v.play().catch(() => {}); } else v.pause(); }), { threshold: .35 });
   document.querySelectorAll("video[data-howto]").forEach((v) => { if (still) v.controls = true; io.observe(v); });
 })();
+</script>
+<script>
+/* the token's contract address in the top bar, once the owner saves it in the studio */
+fetch("/api/token", { cache: "no-cache" }).then((r) => r.ok && r.json()).then((t) => {
+  if (!t || !t.live || !/^0x[0-9a-fA-F]{40}$/.test(t.ca || "")) return;
+  const chip = document.getElementById("caChip");
+  document.getElementById("caShort").textContent = t.ca.slice(0, 6) + "…" + t.ca.slice(-4);
+  chip.title = (t.symbol ? "$" + t.symbol + " " : "") + t.ca;
+  const buy = document.getElementById("caBuy"); if (t.buy) buy.href = t.buy; else buy.remove();
+  const btn = document.getElementById("caCopy");
+  btn.onclick = () => navigator.clipboard?.writeText(t.ca).then(() => { btn.classList.add("ok"); btn.setAttribute("aria-label", "Copied"); setTimeout(() => { btn.classList.remove("ok"); btn.setAttribute("aria-label", "Copy the contract address"); }, 1600); });
+  chip.hidden = false; document.body.classList.add("ca-live");
+}).catch(() => {});
 </script>
 <script src="/assets/support.js?v=3" defer></script>
 </body>
