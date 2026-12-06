@@ -3,7 +3,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const say = (t, cls = "") => { $("msg").className = "msg " + cls; $("msg").textContent = t; };
-  let repo = "vantyxvault/holders";
+  let repo = "vantyxvault/vantyx and vantyxvault/holders";
   fetch("/api/holders/status").then((r) => r.json()).then((s) => {
     repo = s.repo || repo; $("repo").textContent = repo;
     if (s.open) { $("state").className = "msg ok"; $("state").textContent = `Open. Access needs at least ${s.min} ${s.symbol} in one wallet.`; $("go").disabled = false; }
