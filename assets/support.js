@@ -15,7 +15,7 @@
   .vx-m.team{border-color:#4c7fd0}.vx-m small{display:block;font-size:11px;color:#5a6b8c;margin-bottom:2px}
   .vx-m.system{align-self:center;font-size:12px;color:#5a6b8c;text-align:center;background:none}
   .vx-foot{border-top:1px solid #d9e3f4;padding:10px;display:flex;flex-direction:column;gap:8px}
-  .vx-row{display:flex;gap:8px}.vx-row textarea{flex:1;resize:none;height:42px;font:14px Inter,sans-serif;border:1px solid #d9e3f4;border-radius:8px;padding:9px 10px;color:#132a55}
+  .vx-row{display:flex;gap:8px}.vx-row textarea{flex:1;resize:none;height:42px;font:14px/1.5 Inter,sans-serif;border:1px solid #d9e3f4;border-radius:8px;padding:10px 12px;color:#132a55;background:#fff;color-scheme:light;overflow:hidden}.vx-row textarea::placeholder{color:#7a88a5;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .vx-row button{background:#4c7fd0;color:#fff;border:0;border-radius:8px;padding:0 14px;font:500 13px Inter,sans-serif;cursor:pointer}
   .vx-row button:disabled{opacity:.5}
   .vx-human{background:none;border:1px solid #4c7fd0;color:#2f5fae;border-radius:8px;padding:7px;font:500 13px Inter,sans-serif;cursor:pointer}
@@ -30,7 +30,7 @@
     <div class="vx-head"><div><b>Vantyx support</b><span id="vxMode">Assistant · a person can join</span></div><button aria-label="Close chat">×</button></div>
     <div class="vx-log" id="vxLog" aria-live="polite"></div>
     <div class="vx-foot">
-      <div class="vx-row"><textarea id="vxIn" placeholder="Ask about the vault, a plan or a payment…" maxlength="2000" aria-label="Your message"></textarea><button id="vxSend">Send</button></div>
+      <div class="vx-row"><textarea id="vxIn" placeholder="Ask about the vault or a plan…" maxlength="2000" aria-label="Your message"></textarea><button id="vxSend">Send</button></div>
       <button class="vx-human" id="vxHuman">Talk to a person</button>
       <div class="vx-email" id="vxEmailRow" hidden><input id="vxEmail" type="email" placeholder="Email for the reply (optional)" autocomplete="email"><button class="vx-human" id="vxEmailGo">Connect</button></div>
       <span class="vx-note">Never share your seed phrase, keys or passwords here. Vantyx will never ask for them.</span>
