@@ -2,7 +2,7 @@
 (() => {
   const css = `
   .vx-fab{position:fixed;right:18px;bottom:18px;z-index:9999;width:60px;height:60px;display:grid;place-items:center;background:#4c7fd0;color:#fff;border:2px solid #fff;border-radius:50%;padding:0;box-shadow:0 10px 30px rgba(19,42,85,.32);cursor:pointer;transition:transform .2s ease,background .2s ease}.vx-fab:hover{transform:scale(1.06);background:#2f5fae}.vx-fab svg{width:30px;height:30px;display:block}.vx-fab .x{display:none}.vx-fab[aria-expanded="true"] .chat{display:none}.vx-fab[aria-expanded="true"] .x{display:block}@media (prefers-reduced-motion:reduce){.vx-fab{transition:none}}
-  .vx-fab:focus-visible,.vx-panel button:focus-visible,.vx-panel textarea:focus-visible,.vx-panel input:focus-visible{outline:2px solid #132a55;outline-offset:2px}
+  .vx-fab:focus-visible,.vx-panel button:focus-visible,.vx-panel textarea:focus,.vx-panel input:focus{outline:none;border-color:#4c7fd0;box-shadow:inset 0 0 0 1px #4c7fd0}
   .vx-panel{position:fixed;right:18px;bottom:76px;z-index:9999;width:min(380px,calc(100vw - 24px));height:min(560px,calc(100vh - 110px));background:#fff;color:#132a55;border-radius:14px;box-shadow:0 24px 70px rgba(19,42,85,.35);display:flex;flex-direction:column;overflow:hidden;font:14px/1.5 Inter,-apple-system,"Segoe UI",sans-serif}
   .vx-panel[hidden]{display:none}
   .vx-head{background:#4c7fd0;color:#fff;padding:12px 14px;display:flex;justify-content:space-between;align-items:center}
