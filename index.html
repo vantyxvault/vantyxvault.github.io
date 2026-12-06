@@ -210,6 +210,7 @@ footer a:hover{color:#111}
 .os em{font:400 calc(var(--u)*4.8) var(--mono);font-style:normal;color:var(--blue);margin-top:auto;padding-top:calc(var(--u)*6);letter-spacing:.04em}
 .checksec{position:relative;display:grid;grid-template-columns:calc(var(--u)*262) 1fr;gap:calc(var(--u)*30);padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
 .checksec .sec-p{margin-top:0}
+.ck-vid{margin-top:calc(var(--u)*22)}
 .cks{list-style:none;counter-reset:ck;padding:0;margin:calc(var(--u)*20) 0 0;display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*10)}
 .cks li{counter-increment:ck;display:flex;flex-direction:column;gap:calc(var(--u)*4);padding:calc(var(--u)*14) calc(var(--u)*14) calc(var(--u)*15);background:var(--navy);color:#fff}
 .cks li::before{content:counter(ck,decimal-leading-zero);font:500 calc(var(--u)*5) var(--mono);color:#9cc0f5}
@@ -511,7 +512,10 @@ footer a:hover{color:#111}
 </section>
 
 <section class="checksec" id="check-offline">
-  <h2 class="sec-h rv">Don't trust<br>the label.<br>Check it.</h2>
+  <div class="ck-left">
+    <h2 class="sec-h rv">Don't trust<br>the label.<br>Check it.</h2>
+    <div class="hc ck-vid rv"><div class="hv"><video data-howto="proof" muted loop playsinline preload="none" poster="assets/howto-proof.jpg?v=1" aria-label="Proving Vantyx Vault is offline: airplane mode, the Prove it button, and the program's own functions"></video></div></div>
+  </div>
   <div class="ck-body">
     <p class="sec-p rv">“Offline” is easy to write on a screen. Here are four ways to see for yourself that Vantyx Vault can't reach the internet, without taking our word for anything.</p>
     <ol class="cks rv">
