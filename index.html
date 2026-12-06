@@ -216,9 +216,13 @@ footer a:hover{color:#111}
 .perks b{color:var(--ink,#111);font-weight:600}
 .hl-go{display:inline-block;margin-top:calc(var(--u)*18);background:var(--blue);color:#fff;font:500 calc(var(--u)*5.6) var(--mono);padding:calc(var(--u)*5) calc(var(--u)*10);text-decoration:none}
 .hl-go:hover{background:var(--blue-d,#2f5fae)}
-.hl-cap{font:400 calc(var(--u)*6.2) var(--sans);line-height:1.55;color:rgba(255,255,255,.8);margin:calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*14)}
+.hc .hl-steps{list-style:none;counter-reset:hs;margin:0;padding:calc(var(--u)*13) calc(var(--u)*14) calc(var(--u)*15);display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*10);border-top:1px solid rgba(255,255,255,.12)}
+.hl-steps li{counter-increment:hs;display:flex;flex-direction:column;gap:calc(var(--u)*2.5);padding-left:calc(var(--u)*7);border-left:1px solid rgba(255,255,255,.18)}
+.hl-steps li::before{content:counter(hs,decimal-leading-zero);font:500 calc(var(--u)*4.6) var(--mono);color:#9cc0f5;letter-spacing:.04em}
+.hl-steps b{font:500 calc(var(--u)*6.2) var(--mono);color:#fff;letter-spacing:-.01em}
+.hl-steps span{font:400 calc(var(--u)*5.2) var(--sans);line-height:1.45;color:rgba(255,255,255,.66)}
 [data-theme=dark] .perks b{color:#e6edfb}
-@media (max-width:760px){.holdsec{grid-template-columns:1fr;padding:calc(var(--u)*40) calc(var(--u)*22);gap:calc(var(--u)*22)}.perks li{font-size:calc(var(--u)*9);grid-template-columns:calc(var(--u)*22) 1fr}.perks li::before{font-size:calc(var(--u)*8)}.hl-go{font-size:calc(var(--u)*9);padding:calc(var(--u)*8) calc(var(--u)*14)}.hl-cap{font-size:calc(var(--u)*8.5)}}
+@media (max-width:760px){.holdsec{grid-template-columns:1fr;padding:calc(var(--u)*40) calc(var(--u)*22);gap:calc(var(--u)*22)}.perks li{font-size:calc(var(--u)*9);grid-template-columns:calc(var(--u)*22) 1fr}.perks li::before{font-size:calc(var(--u)*8)}.hl-go{font-size:calc(var(--u)*9);padding:calc(var(--u)*8) calc(var(--u)*14)}.hc .hl-steps{grid-template-columns:1fr 1fr;gap:calc(var(--u)*14) calc(var(--u)*10);padding:calc(var(--u)*16) calc(var(--u)*14) calc(var(--u)*18)}.hl-steps li{padding-left:calc(var(--u)*9)}.hl-steps li::before{font-size:calc(var(--u)*7.5)}.hl-steps b{font-size:calc(var(--u)*9.5)}.hl-steps span{font-size:calc(var(--u)*8.2)}}
 .howsec{position:relative;padding:calc(var(--u)*60) calc(var(--u)*29) calc(var(--u)*64) calc(var(--u)*30);border-top:1px solid var(--rail)}
 .howsec>.sec-p{max-width:calc(var(--u)*360);margin-top:calc(var(--u)*14)}
 .hcards{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*12);margin-top:calc(var(--u)*30)}
@@ -510,7 +514,12 @@ footer a:hover{color:#111}
   </div>
   <div class="hc hl-vid rv">
     <div class="hv"><video data-howto="holders" muted loop playsinline preload="none" poster="assets/howto-holders.jpg?v=1" aria-label="How a holder gets read access to the source code on GitHub"></video></div>
-    <p class="hl-cap">Type your GitHub username, sign once with the wallet that holds the token, accept the invitation, read the code.</p>
+    <ol class="hl-steps">
+      <li><b>Username</b><span>Type it on the holders page</span></li>
+      <li><b>Sign once</b><span>With the wallet that holds the token</span></li>
+      <li><b>Accept</b><span>The invitation GitHub sends</span></li>
+      <li><b>Read</b><span>Every line of the code</span></li>
+    </ol>
   </div>
 </section>
 
