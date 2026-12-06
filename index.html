@@ -417,7 +417,7 @@ footer a:hover{color:#111}
       <button class="tab" role="tab" aria-selected="false">Recovery<span class="prog"><i></i></span></button>
     </div>
     <h2 class="fh swap rv" id="fh">Keys born offline, kept offline</h2>
-    <p class="fp swap rv" id="fp">A 24-word seed phrase made on your own computer gives three post-quantum keys. None of them ever leaves the device.</p>
+    <p class="fp swap rv" id="fp">A 24-word seed made on your own computer gives three post-quantum keys: ML-DSA-65 signs every action, SLH-DSA-128s signs the vault’s birth and every key rotation, and ML-KEM-768 seals the status it reads back. None of them ever leaves the device.</p>
     <div class="items" id="items"></div>
   </div>
   <div class="fimg rv" id="fimg">
@@ -436,7 +436,7 @@ footer a:hover{color:#111}
     <h2 class="sec-h rv">Download the<br>offline vault</h2>
     <p class="sec-p rv">Install once, then switch Wi-Fi off. Keys are made, kept and used on your machine. Signatures leave as an animated QR or a file, never over a network.</p>
     <div class="qr rv" aria-hidden="true"><canvas id="qrCv" width="33" height="33"></canvas></div>
-    <div class="qr-cap rv"><span id="qrFrame">frame 1 / 7</span><span>3,309 B · ML-DSA-65</span></div>
+    <div class="qr-cap rv"><span id="qrFrame">frame 1 / 27</span><span>7.9 KB · one fast-mode approval</span></div>
   </div>
   <div class="oslist">
     <div class="os rv"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.7c0-2.5 2-3.7 2.1-3.8-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4.1ZM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-3 1.5-.6.7-1.2 1.9-1 3.1 1.1.1 2.3-.6 3-1.4Z"/></svg><b>macOS</b><span>One universal app for every Apple Silicon Mac (M1 and newer) and Intel Macs.</span><div class="getbtns"><a href="/download/v0.1.0/Vantyx.Vault_0.1.0_universal.dmg" data-dl="dmg" download>Download .dmg</a></div><em><span data-ver>v0.1.0</span> · FREE</em></div>
@@ -485,13 +485,13 @@ footer a:hover{color:#111}
       <div class="amt pay" data-m="$19" data-y="$190">$19<small data-m="/ month" data-y="/ year">/ month</small></div>
       <div class="amt hold">$0<small>while you hold</small></div>
       <p class="sub pay">For one person who wants a guard on duty. Pay in USDG; cards soon.</p>
-      <p class="sub hold">Hold the minimum and Pro is yours, no card needed.</p>
+      <p class="sub hold">Keep the token minimum in your vault and Pro is yours, no card needed.</p>
       <ul><li>Everything in Core</li><li>AI agents on signed allowances: scheduled payments and x402</li><li>Guardian 24/7, hosted by Vantyx, with evacuation</li><li>Or run agents and Guardian yourself with vantyx-cli</li><li class="pay">Pay in USDG on Robinhood Chain</li><li class="pay">Visa, Mastercard and more: soon</li><li class="hold">Checked on chain, nothing to claim</li><li class="hold">Ends when you drop below the minimum</li></ul>
       <a class="pay" href="subscribe/?plan=pro"><span>Pay with USDG</span></a><a class="hold" href="#pricing"><span>Token at launch</span></a></div>
     <div class="plan rv"><h3>Team</h3><div class="amt" data-m="$79" data-y="$790">$79<small data-m="/ month" data-y="/ year">/ month</small></div><p class="sub">For funds, DAOs and desks.</p>
       <ul><li>Everything in Guardian Pro</li><li>Priority support from the team</li><li>Early access to new agent types</li><li>Pay in USDG; cards soon</li></ul><a href="subscribe/?plan=team"><span>Pay with USDG</span></a></div>
   </div>
-  <p class="note rv">Launch prices, per vault. Core is the offline vault and its post-quantum keys, free forever. Agents and the Guardian come with Guardian Pro. Pay in USDG on Robinhood Chain; Visa, Mastercard and other methods are coming soon. Guardian Pro can also come from holding the token minimum. The token and its minimum are announced at launch.</p>
+  <p class="note rv">Launch prices, per vault. Core is the offline vault and its post-quantum keys, free forever. Agents and the Guardian come with Guardian Pro. Pay in USDG on Robinhood Chain; Visa, Mastercard and other methods are coming soon. Guardian Pro can also come from the vault holding the token minimum, checked on chain. The token and its minimum are announced at launch.</p>
 </section>
 
 <section class="band" id="vault-band">
@@ -702,14 +702,14 @@ const ICONS = [
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4.5h-4.5"/></svg>',
 ];
 const TABS = [
-  { h: "Keys born offline, kept offline", p: "A 24-word seed phrase made on your own computer gives three post-quantum keys. None of them ever leaves the device.",
+  { h: "Keys born offline, kept offline", p: "A 24-word seed made on your own computer gives three post-quantum keys: ML-DSA-65 signs every action, SLH-DSA-128s signs the vault’s birth and every key rotation, and ML-KEM-768 seals the status it reads back. None of them ever leaves the device.",
     items: [["Seed phrase", "24 words, made with no connection"], ["ML-DSA-65", "Identity signature on every action"], ["Fast or Strict", "You pick how the chain checks approvals"], ["Duress password", "A second password opens a decoy vault"]],
     title: "Example: Offline signatures this week", tag: "Average", bars: [14, 56, 74, 100, 74, 56, 56], hi: 3, g: 60 },
   { h: "Agents get an allowance, not your keys", p: "Sign one permission offline: a daily cap, a total cap, an expiry and, if you like, one fixed recipient. The vault contract enforces it.",
     items: [["Daily cap", "Spending stops at the limit you signed"], ["Total cap", "The most it can ever spend"], ["x402 payments", "Agents pay for APIs per call"], ["Scheduled", "Recurring payments on a timer"]],
     title: "Example: Agent spend vs daily cap", tag: "Daily cap", bars: [40, 48, 62, 70, 96, 30, 22], hi: 4, g: 80 },
-  { h: "A guard that never sleeps", p: "Guardian watches around the clock. If something goes wrong it can do one thing: move everything to the cold address your vault fixed.",
-    items: [["Watch 24/7", "Every outflow from the vault"], ["Evacuate", "Destination fixed by your vault"], ["Your rules", "Single and daily outflow limits"], ["Agents off", "Every allowance ends on evacuation"]],
+  { h: "A guard that never sleeps", p: "Guardian watches around the clock. If something goes wrong it can do one thing: move the vault’s USDG, Vantyx tokens and ETH to the cold address your vault signed.",
+    items: [["Watch 24/7", "Every USDG outflow from the vault"], ["Evacuate", "Destination signed by your vault"], ["Your rules", "Single and daily outflow limits"], ["Agents off", "Every allowance ends on evacuation"]],
     title: "Example: Guardian checks per day", tag: "Normal range", bars: [30, 44, 58, 88, 72, 90, 64], hi: 3, g: 50 },
   { h: "Lose the laptop, not the vault", p: "Restore from 24 words or from two of three backup shares on any offline machine, and rotate to fresh keys without moving funds.",
     items: [["Restore", "Same keys from the same 24 words"], ["Shamir 2-of-3", "Any two of three shares recover it"], ["Key rotation", "Fresh one-time keys, same vault"], ["Checksums", "SHA-256 for every download"]],
@@ -744,7 +744,7 @@ document.querySelectorAll(".feat .rv").forEach((el, i) => { el.style.transitionD
 document.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
 /* ============ download: an air-gapped signature leaving as an animated, multi-frame QR ============ */
 (() => {
-  const cv = $("qrCv"); if (!cv) return; const x = cv.getContext("2d"), N = 33, FR = 7; let f = 0;
+  const cv = $("qrCv"); if (!cv) return; const x = cv.getContext("2d"), N = 33, FR = 27; let f = 0;
   const finder = (cx, cy) => { for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { const on = i === 0 || j === 0 || i === 6 || j === 6 || (i > 1 && i < 5 && j > 1 && j < 5); x.fillStyle = on ? "#fff" : "#4c7fd0"; x.fillRect(cx + i, cy + j, 1, 1); } };
   let seed = 7; const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
   function draw() {
@@ -755,7 +755,7 @@ document.querySelectorAll("[data-rv]").forEach((el) => io.observe(el));
     for (let i = 8; i < N - 8; i += 2) { x.fillStyle = "#fff"; x.fillRect(i, 6, 1, 1); x.fillRect(6, i, 1, 1); }
     $("qrFrame").textContent = `frame ${f + 1} / ${FR}`;
   }
-  draw(); if (!REDUCED) setInterval(() => { f = (f + 1) % FR; draw(); }, 420);
+  draw(); if (!REDUCED) setInterval(() => { f = (f + 1) % FR; draw(); }, 260);
 })();
 /* ============ pricing: monthly / yearly ============ */
 document.querySelectorAll("#bill button").forEach((b) => b.addEventListener("click", () => {
