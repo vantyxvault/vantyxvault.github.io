@@ -1,0 +1,90 @@
+Vantyx Vault: how the desktop app is tested
+==========================================
+Last updated 2026-12-07. Results copied unedited from the project's CI (GitHub Actions; the repository is
+private, token holders can read it). Nothing here is an external security audit: the contract and the app
+have not had one yet, and you should not hold meaningful funds in a vault until they have.
+
+
+1. The released builds, opened on clean machines
+------------------------------------------------
+Workflow "smoke test downloads", run 47781610540 (commit 496108e), tag v0.1.5.
+Each job downloads the file a user downloads, checks it against SHA256SUMS, installs it, opens it and
+checks the window is on screen 30 s later.
+
+  windows (msi)        checksum ok: Vantyx.Vault_0.1.5_x64_en-US.msi       window title: 'Vantyx Vault'   OK
+  windows (exe)        checksum ok: Vantyx.Vault_0.1.5_x64-setup.exe       window title: 'Vantyx Vault'   OK
+  linux (deb)          Vantyx.Vault_0.1.5_amd64.deb: OK                     window open                    OK
+  linux (AppImage)     Vantyx.Vault_0.1.5_amd64.AppImage: OK                window open                    OK
+  linux (rpm, fedora)  Vantyx.Vault-0.1.5-1.x86_64.rpm: OK                  window open                    OK
+
+SHA256 of the files tested (same as https://vantyxvault.com/download/v0.1.5/SHA256SUMS):
+  400d2ee6b05ead6d7bb249c970a66d87d5871d1622ae391c46cc1de303c38f38  Vantyx.Vault_0.1.5_amd64.deb
+  dc1d46802882c6993043cfe371b6795a05cde59130e82e5c4b4f5c97219d7ae0  Vantyx.Vault_0.1.5_amd64.AppImage
+  b6efedf2229f006bdf75b4138e01931fa3eff9d62661afc752016632cb875793  Vantyx.Vault-0.1.5-1.x86_64.rpm
+  ce10552a9d581f50df8f102d72328f8defbac4d70a46186f497b7b92daa52a00  Vantyx.Vault_0.1.5_x64_en-US.msi
+  d1e48c85b5467bba6559afca8a4ad3ba83f56cc4c610f1765cf9963f90035825  Vantyx.Vault_0.1.5_x64-setup.exe
+
+
+2. The released build with no network at all
+--------------------------------------------
+Same run, job "linux (deb, no network)". The .deb above is opened inside a network namespace whose only
+interface is a downed loopback, under strace recording every connect/sendto/sendmsg of the app and its
+WebKit processes for 40 s.
+
+  --- interfaces inside the sandbox
+  lo               DOWN           00:00:00:00:00:00 <LOOPBACK>
+  internet unreachable: ok
+  --- socket calls by family
+       18 sa_family=AF_UNIX
+  --- IPv4/IPv6 connection attempts: 0
+  OK: Vantyx Vault opened with no network and made 0 IPv4/IPv6 connection attempts
+
+The 18 AF_UNIX calls are the local display server and D-Bus. Run it yourself on any Linux machine:
+
+  curl -LO https://vantyxvault.com/download/v0.1.5/Vantyx.Vault_0.1.5_amd64.deb
+  sha256sum Vantyx.Vault_0.1.5_amd64.deb        # 400d2ee6...cb875793
+  sudo apt install ./Vantyx.Vault_0.1.5_amd64.deb strace
+  sudo unshare --net -- sudo -u "$USER" env DISPLAY="$DISPLAY" \
+       strace -f -qq -e trace=connect,sendto,sendmsg -o net.trace vantyx-vault
+  grep -cE 'sa_family=AF_INET6?[,}]' net.trace   # 0
+
+The app's window policy is connect-src ipc: http://ipc.localhost, and its only Tauri permission set is
+core:default (no HTTP, shell or filesystem plugin), so the page inside it has no way to open a connection.
+
+
+3. Every app command, end to end, on a chain
+--------------------------------------------
+Workflow "ci", run 47726877015 (commit 89b7342), job step "app commands through Tauri IPC, signed frames on
+chain via the companion (anvil)". The test calls all 19 commands of the app through Tauri's own IPC, in a
+throwaway home folder, then sends the QR frames the app produced to the real VantyxVault contract on local
+chains (anvil) through the companion:
+
+  ✓ first open: no vault, 7 networks, the confirm text works before a vault exists
+  ✓ seed: 24 words, the word check is exact, bad networks and weak or equal passwords are refused, nothing written
+  ✓ create: BNB Chain vault with a duress slot; a second create is refused; the file holds no words or passwords and only its owner can read it
+  ✓ backups: words and shares need the password again; any 2 of 3 shares and the words restore the same fingerprint
+  ✓ save frames: written to Downloads only, a path in the name can't leave it
+    sign before the contract address is set: refused
+  ✓ genesis frames deployed the vault on chain 56; the on-chain identity is the app's ML-DSA key
+  ✓ fast mode: the app's confirm text matches what it signed; 0.25 BNB reached the recipient; replaying the frames is refused
+  ✓ agent allowance set and revoked on chain
+  ✓ strict mode: switched, confirmed by an encrypted status scan, and a one-time-key transfer went through
+  ✓ rotation: signed with SLH-DSA-128s, confirmed on chain, the next action uses generation 1; an older status is refused
+  ✓ lock: everything refuses while locked; a wrong password opens nothing; the duress password opens an empty decoy; the real one comes back with nonce 7 and generation 1
+  test audit::audit_every_command ... ok
+
+The same CI run also passes the Rust core tests (cargo test), the contract tests (forge test; every proof is
+made by the Rust signer) and the companion's end-to-end flow on anvil.
+
+Three issues this test found were fixed in the code (commits b539ec5, 89b7342) and ship in the next release:
+the vault file is now written readable by its owner only (0600), a contract address pasted with spaces is
+accepted, and "Save frames" works on Linux systems that don't name a Downloads folder.
+
+
+4. What is not tested yet
+-------------------------
+- No external security audit of VantyxVault.sol or the app.
+- ML-DSA-65 signatures are checked by the companion before relaying, not by the contract; the contract
+  checks the hash-based proofs (hash chain or Winternitz + Merkle). See "How approvals reach the chain" in
+  the repository README.
+- The macOS build is built in CI but not opened there, and it is not yet signed or notarized by Apple.
