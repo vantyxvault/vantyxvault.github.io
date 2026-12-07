@@ -47,7 +47,7 @@ td a{color:var(--blue-d);font-family:var(--mono)}
 <header><a href="../"><img src="../assets/mark-96.png" alt="">Vantyx</a><nav><a href="#chain">On chain</a><a href="../#download">Download</a><a href="../holders/">Source</a><a href="https://x.com/vantyxvault" rel="noopener">X</a></nav></header>
 <main>
   <h1>Try the vault in your browser</h1>
-  <p class="lede">This page runs the same Rust code as the desktop app, compiled to WebAssembly. On chain, the contract checks a hash-based proof (Keccak-256, quantum-safe); the ML-DSA-65 signature proves which vault signed and is checked off chain. Nothing is sent anywhere: the seed and keys live only in this tab. It's a demo, so don't put real funds on a seed made here.</p>
+  <p class="lede">This page runs the same Rust code as the desktop app, compiled to WebAssembly. On chain, the contract checks every approval itself: a hash-based proof (Keccak-256, quantum-safe), or in NIST mode the ML-DSA-65 signature (FIPS 204). Step 4 has the live verifier contract check the signature your browser makes. Nothing is sent anywhere: the seed and keys live only in this tab. It's a demo, so don't put real funds on a seed made here.</p>
 
   <section class="step" id="s1">
     <span class="n">1</span><h2>Make a vault</h2>
@@ -77,6 +77,13 @@ td a{color:var(--blue-d);font-family:var(--mono)}
     <p class="note">Asks the Vantyx vault deployed on Robinhood Chain (chain 4663) to hash the same action for its own address and next nonce, and compares it with what your browser computed.</p>
     <div class="row"><button id="cmp">Ask the contract</button><span id="cmpInfo" class="note"></span></div>
     <dl class="kv" id="cmpOut" hidden></dl>
+  </section>
+
+  <section class="step off" id="s4">
+    <span class="n">4</span><h2>Have the contract verify your ML-DSA-65 signature</h2>
+    <p class="note">Sends your new public key's data and the signature from step 2 to <a href="https://repo.sourcify.dev/4663/0xC1680509D97f5BAc8e00b6C67391FF95334f0530" target="_blank" rel="noopener">VantyxMLDSA65</a>, the ML-DSA-65 verifier deployed on Robinhood Chain that NIST-mode vaults use, and shows its answer. It's a read-only call (eth_call): the key data rides along as temporary state, so nothing is stored and it costs nothing. A NIST-mode vault makes the same check in every transaction, like <a href="https://explorer.mainnet.chain.robinhood.com/tx/0xe805bee56ff6a72d02263c0818ad8310bee9c10c6cfe8f4e647d4c7bfb62b576" target="_blank" rel="noopener">this transfer on mainnet</a>.</p>
+    <div class="row"><button id="nist">Ask the verifier</button><button class="sec" id="nistBad" hidden>Change one byte and ask again</button><span id="nistInfo" class="note"></span></div>
+    <dl class="kv" id="nistOut" hidden></dl>
   </section>
 
   <section class="step" id="chain">

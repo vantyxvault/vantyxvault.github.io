@@ -117,6 +117,7 @@ $("sg").onclick = async () => {
     $("tamper").hidden = !signed.strict; $("tamperOut").textContent = "";
     $("sgInfo").textContent = "";
     $("s3").classList.remove("off");
+    $("s4").classList.remove("off"); $("nistOut").hidden = true; $("nistBad").hidden = true; $("nistInfo").textContent = "";
   } catch (e) { $("sgInfo").textContent = String(e.message || e); }
   $("sg").disabled = false;
 };
@@ -143,6 +144,57 @@ $("cmp").onclick = async () => {
   $("cmp").disabled = false;
 };
 
+// ---- step 4: the deployed ML-DSA-65 verifier checks the browser's signature (read-only eth_call)
+const MLDSA = "0xC1680509D97f5BAc8e00b6C67391FF95334f0530";
+const SLOT_A = "0x00000000000000000000000000000000000a0001", SLOT_B = "0x00000000000000000000000000000000000b0001";
+let keyData = null;
+const hexBytes = (h) => h.replace(/^0x/, "");
+const word32 = (n) => BigInt(n).toString(16).padStart(64, "0");
+function encBytes(h) { const b = hexBytes(h); return word32(b.length / 2) + b.padEnd(Math.ceil(b.length / 64) * 64, "0"); }
+// verify(bytes m, bytes ctx, bytes sig, address dataA, address dataB)
+function verifyCall(m, ctx, sig) {
+  const parts = [m, ctx, sig].map(encBytes);
+  let off = 5 * 32, head = "";
+  for (const p of parts) { head += word32(off); off += p.length / 2; }
+  return "0x" + head + word32(SLOT_A) + word32(SLOT_B) + parts.join("");
+}
+const SEL_VERIFY = "73b8ccc5"; // verify(bytes,bytes,bytes,address,address)
+async function askVerifier(sig) {
+  const ctx = "0x" + Array.from(new TextEncoder().encode("vantyx/v1"), (b) => b.toString(16).padStart(2, "0")).join("");
+  const data = "0x" + SEL_VERIFY + verifyCall(signed.action_hash, ctx, sig).slice(2);
+  const r = await rpc("eth_call", [{ to: MLDSA, data, gas: "0x2faf080" }, "latest", { [SLOT_A]: { code: "0x00" + hexBytes(keyData.a) }, [SLOT_B]: { code: "0x00" + hexBytes(keyData.b) } }]);
+  return BigInt(r) === 1n;
+}
+$("nist").onclick = async () => {
+  if (!signed) return;
+  $("nist").disabled = true; $("nistInfo").textContent = "Computing your key's data and asking the contract…";
+  try {
+    keyData = JSON.parse(await vx.dsa_key_data(words));
+    const t = performance.now();
+    const good = await askVerifier(signed.identity_sig);
+    kv($("nistOut"), [
+      ["Verifier", `<a href="https://repo.sourcify.dev/4663/${MLDSA}" target="_blank" rel="noopener">${MLDSA}</a> (source verified)`],
+      ["Your ML-DSA-65 public key", `${hexBytes(keyData.pk).length / 2} bytes, made in this tab (FIPS 204)`],
+      ["Message signed", `${signed.action_hash} (the action hash), context "vantyx/v1"`],
+      ["Signature", `${hexBytes(signed.identity_sig).length / 2} bytes`],
+      ["The contract says", good ? '<span class="pass">valid</span>' : '<span class="fail">invalid</span>'],
+      ["Answered in", `${Math.round(performance.now() - t)} ms, by the deployed code on chain 4663`],
+    ]);
+    $("nistBad").hidden = false; $("nistInfo").textContent = "";
+  } catch (e) { $("nistInfo").textContent = String(e.message || e); }
+  $("nist").disabled = false;
+};
+$("nistBad").onclick = async () => {
+  $("nistBad").disabled = true;
+  try {
+    const s = hexBytes(signed.identity_sig), i = 2 * 1000;
+    const flipped = "0x" + s.slice(0, i) + ((parseInt(s.slice(i, i + 2), 16) ^ 1).toString(16).padStart(2, "0")) + s.slice(i + 2);
+    const still = await askVerifier(flipped);
+    $("nistOut").insertAdjacentHTML("beforeend", `<dt>One byte of the signature changed</dt><dd>The contract says ${still ? '<span class="fail">valid (this should not happen)</span>' : '<span class="pass">invalid</span>: a changed signature never passes'}</dd>`);
+  } catch (e) { $("nistInfo").textContent = String(e.message || e); }
+  $("nistBad").disabled = false;
+};
+
 async function live() {
   if (!LIVE.vault) { kv($("live"), [["Status", "Deployment pending"]]); return; }
   try {
@@ -156,7 +208,7 @@ async function live() {
       ["Contract", `<a href="${EXPLORER}/address/${LIVE.vault}" target="_blank" rel="noopener">${LIVE.vault}</a>`],
       ["Source code", `<a href="https://repo.sourcify.dev/4663/${LIVE.vault}" target="_blank" rel="noopener">verified on Sourcify (exact match)</a> · <a href="../holders/">full source for holders</a>`],
       ["Identity fingerprint", fp(identity)],
-      ["Mode now", Number(word(mode)) === 0 ? "Fast" : "Strict"],
+      ["Mode now", ["Fast", "Strict", "NIST"][Number(word(mode))] || word(mode)],
       ["Owner actions run", Number(word(nonce))],
       ["Hash-chain links used", Number(word(chainUsed))],
       ["One-time keys used", Number(word(nextLeaf))],
