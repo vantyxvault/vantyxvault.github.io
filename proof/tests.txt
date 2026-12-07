@@ -1,6 +1,6 @@
 Vantyx Vault: how the desktop app is tested
 ==========================================
-Last updated 2026-12-07. Results copied unedited from the project's CI (GitHub Actions; the repository is
+Last updated 2026-12-07 (NIST mode added). Results copied unedited from the project's CI (GitHub Actions; the repository is
 private, token holders can read it). Nothing here is an external security audit: the contract and the app
 have not had one yet, and you should not hold meaningful funds in a vault until they have.
 
@@ -81,10 +81,54 @@ the vault file is now written readable by its owner only (0600), a contract addr
 accepted, and "Save frames" works on Linux systems that don't name a Downloads folder.
 
 
-4. What is not tested yet
+4. NIST mode: ML-DSA-65 verified by the contract, on Robinhood Chain mainnet
+---------------------------------------------------------------------------
+In NIST mode the vault contract verifies the vault's ML-DSA-65 signature (FIPS 204, context "vantyx/v1") over each
+action hash, in full, on chain. The verifier is VantyxMLDSA65, deployed through the standard CREATE2 deployer
+(0x4e59b44847b379578588920cA78FbF26c0B4956C, salt 0) so it has one address on every network, and that address is
+a constant in VantyxVault. Before a vault can use it, VantyxMLDSA65.bind() recomputes the key's precomputed data
+(A-hat, tr, NTT(t1*2^d)) from the public key on chain in 7 parts; the vault accepts only data bound to the key
+whose keccak256 is its identity.
+
+  verifier   0xC1680509D97f5BAc8e00b6C67391FF95334f0530   Sourcify exact_match
+             https://repo.sourcify.dev/4663/0xC1680509D97f5BAc8e00b6C67391FF95334f0530
+  demo vault 0x65d57c9134602600c3fe43a07b451cfb367441bf   Sourcify exact_match
+             https://repo.sourcify.dev/4663/0x65d57c9134602600c3fe43a07b451cfb367441bf
+
+Transactions (https://explorer.mainnet.chain.robinhood.com/tx/<hash>):
+  deploy vault (strict mode)      0x0565a8e5ade5c5d0f1997002265560cacdca14700609919e44a5917252121bd3
+  deploy VantyxMLDSA65            0x5da3551e186ac7c241c229436a672a6297d2b68dd40e99c5953a78cb70a05f93   2,456,500 gas
+  store key data A                0xd3a4d4db15e83cf120bffa3f68b86506a08f3cb1e244d9d60a4513c54dcc1a18   5,076,030 gas
+  store key data B                0xb0af8b506fe576d3885acae09a3a951177b0f3f46abb70a3f1ad34c1f8978f01   1,073,815 gas
+  bind part 1 of 7                0x1616bab8bab21d5281da1d31f5a39dbdba762ae3b7dc251275829fd3e500760b   4,727,114 gas
+  bind part 2 of 7                0x9ff9681da191c90e7209eaaa2743f4e8f7e18bcd86aa2f4f69c1e07e8a18d1e1   4,710,696 gas
+  bind part 3 of 7                0x870143d7d5f988e2eca38abecbe5784ca8c74248a00b2b4db2a5f6b0cf73c7fc   4,710,698 gas
+  bind part 4 of 7                0x3a58be4c489ccac78913208a2468829dbb0692c10182d5af0f8cd1a438fd9361   4,710,698 gas
+  bind part 5 of 7                0x05996feb8d52cd578e10bef19d8590f445c7bed802e51f67f3c29a4af6053fa5   4,710,697 gas
+  bind part 6 of 7                0xc4c7fd061686dc803a6a7c07735e3f027d1c32430c07b1c52bbf27dc567f6131   4,710,691 gas
+  bind part 7 of 7                0xa31c4e493c2574dcb46c0f5fa0fb1809cb3e2707379024bb9b5f4682e522894f   5,348,772 gas
+  point vault at key data         0x70a38a461c17f92c2b256a78f62fd0806c29d9ba3b1b20b7fa95bcc135b1c07c      74,136 gas
+  switch to NIST (strict-signed)  0x10a26571ca06f918b58b6d1c3d7519a1e106f3903319df38133dc4951539d9ab
+  transfer, ML-DSA-65 verified    0xe805bee56ff6a72d02263c0818ad8310bee9c10c6cfe8f4e647d4c7bfb62b576   5,403,992 gas
+                                  (calls executeDsa, selector 0xdc3f6e71; 3,309-byte signature in calldata)
+
+Check it yourself (any RPC, e.g. https://rpc.mainnet.chain.robinhood.com):
+  cast call 0x65d57c9134602600c3fe43a07b451cfb367441bf "mode()(uint8)"                 # 2 = NIST
+  cast call 0x65d57c9134602600c3fe43a07b451cfb367441bf "MLDSA()(address)"              # the verifier above
+  cast call 0xC1680509D97f5BAc8e00b6C67391FF95334f0530 "bound(bytes32,address,address)(bool)" \
+       $(cast call 0x65d57c9134602600c3fe43a07b451cfb367441bf "identity()(bytes32)") \
+       0x5E2D5815b5c8491Ba82e01AC1d6a2D4146194a0B 0xe2b1E117A835D5b3273511be8b2E8B2399AFfb6e   # true
+
+In CI (run 47794110470, commit d178fcc) NIST mode is tested in the contracts (Rust-made signatures verified; a
+tampered signature, changed action data, replay, and another key's data are all refused), the companion's e2e and
+the app audit (app -> QR frames -> companion -> contract: transfer verified on chain, 5,399,278 gas).
+
+
+5. What is not tested yet
 -------------------------
 - No external security audit of VantyxVault.sol or the app.
-- ML-DSA-65 signatures are checked by the companion before relaying, not by the contract; the contract
-  checks the hash-based proofs (hash chain or Winternitz + Merkle). See "How approvals reach the chain" in
-  the repository README.
+- In fast and strict mode the ML-DSA-65 signature is checked by the companion, and the contract checks the
+  hash-based proof (hash chain or Winternitz + Merkle). In NIST mode (section 4) the contract checks the
+  ML-DSA-65 signature itself. The desktop app's NIST switch ships in its next release (v0.1.6); until then a
+  vault is moved to NIST mode with the companion and the signer, as the demo above.
 - The macOS build is built in CI but not opened there, and it is not yet signed or notarized by Apple.
