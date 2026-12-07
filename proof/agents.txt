@@ -1,0 +1,54 @@
+Vantyx: an AI agent paying from a vault, on Robinhood Chain
+===========================================================
+2026-12-07. Every line below is a transaction you can open on the explorer.
+
+This is a new vault with a fresh seed, not one of the demo vaults. It was run through the same code a user runs:
+vantyx-cli's companion deployed it, the owner's actions were signed offline by the Rust signer the app uses, and the
+payments were made by the companion's own x402 agent. The script that ran it is companion/scripts/agent-proof.mjs.
+
+Vault     0xe40426e5d560655f8a7092bf87f4a67ca0a84aa9  (strict mode; source exact-match on Sourcify:
+          https://repo.sourcify.dev/4663/0xe40426e5D560655f8a7092bf87f4a67cA0a84Aa9)
+Agent     0x5E48A6be615406FD790E16CDfCd09c03E3B91dd1  (its own hot key; it holds gas only, never vault funds)
+Amounts are tiny on purpose (millionths of an ETH): the point is the rules, not the size.
+
+
+What happened, in order
+-----------------------
+1. The vault is deployed.
+   https://explorer.mainnet.chain.robinhood.com/tx/0x50a3d6957429e9bd951b824bb2cba2201e4b10fe7d7f07823a4248254d0c0876
+2. The vault is funded with 0.00003 ETH.
+   https://explorer.mainnet.chain.robinhood.com/tx/0x18f74c803b9ee02f224b01521d813699837db49a24e19d04d6b495a0a81ccea0
+3. The agent's key gets gas.
+   https://explorer.mainnet.chain.robinhood.com/tx/0x96a4ec2a2f88c741bc0655d2c291fafa5102804dcfe0590da6b269b0af7099f2
+4. The owner allows the agent 0.00001 ETH a day and 0.000015 ETH in total, for 30 days. Signed offline; the contract
+   checks the Winternitz one-time signature itself (event AllowanceSet).
+   https://explorer.mainnet.chain.robinhood.com/tx/0xf462c138fe681800ab40880b71c1270cd8ac74fdfa522e4e141bac84e296288a
+5. The agent calls a paid API, gets "402 Payment Required" with an invoice, pays 0.000004 ETH through the vault
+   (event AgentPaid, the invoice id as memo), and the API checks the payment on chain and answers.
+   https://explorer.mainnet.chain.robinhood.com/tx/0x92b30643f64d8ca08623945cf9171442d140fa29047ae257270211d6c7861207
+6. A second invoice, paid the same way. 0.000002 ETH is left for today.
+   https://explorer.mainnet.chain.robinhood.com/tx/0xbca9abb9dbf9dd0c842f88114e9cb5d1f9a96f1ed1f6ebd85178f6c15f545ea5
+7. The agent tries to pay 0.000004 ETH anyway. The contract refuses: OverLimit() (0xb92612ed).
+   https://explorer.mainnet.chain.robinhood.com/tx/0x2db47886caf23b1a74fa0399e11794bc6fc6d56bc685082766951a80a1a62974
+8. The owner revokes the agent, again with an offline signature.
+   https://explorer.mainnet.chain.robinhood.com/tx/0xf582ab7b424906d01ba54d090a18bfbeb3a4b5a2f9ca21bd30fc058c8ac95579
+9. The revoked agent tries to pay 0.000001 ETH. The contract refuses: NotAgent() (0x0d9ab13f).
+   https://explorer.mainnet.chain.robinhood.com/tx/0x0e9278f2107b8633017e134286836813d7f34d7bd42b2acad045e315722ea678
+
+The vault still holds 0.000022 ETH: 0.00003 in, two payments of 0.000004 out, nothing else.
+
+
+Check the refusals yourself
+---------------------------
+A failed transaction's reason isn't stored on chain, but replaying it one block earlier gives it back (Foundry):
+  R=https://rpc.mainnet.chain.robinhood.com
+  for h in 0x2db47886caf23b1a74fa0399e11794bc6fc6d56bc685082766951a80a1a62974 \
+           0x0e9278f2107b8633017e134286836813d7f34d7bd42b2acad045e315722ea678; do
+    B=$(cast tx $h blockNumber --rpc-url $R)
+    cast call --rpc-url $R --from $(cast tx $h from --rpc-url $R) --block $((B-1)) \
+      $(cast tx $h to --rpc-url $R) $(cast tx $h input --rpc-url $R)
+  done
+Expected: "execution reverted, data: 0xb92612ed" (OverLimit) and "0x0d9ab13f" (NotAgent).
+And what the agent may still spend now (0 0, since it is revoked):
+  cast call --rpc-url $R 0xe40426e5d560655f8a7092bf87f4a67ca0a84aa9 "remaining(address)(uint256,uint256)" \
+    0x5E48A6be615406FD790E16CDfCd09c03E3B91dd1
