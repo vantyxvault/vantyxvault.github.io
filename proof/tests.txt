@@ -59,18 +59,18 @@ chain via the companion (anvil)". The test calls all 19 commands of the app thro
 throwaway home folder, then sends the QR frames the app produced to the real VantyxVault contract on local
 chains (anvil) through the companion:
 
-  ✓ first open: no vault, 7 networks, the confirm text works before a vault exists
-  ✓ seed: 24 words, the word check is exact, bad networks and weak or equal passwords are refused, nothing written
-  ✓ create: BNB Chain vault with a duress slot; a second create is refused; the file holds no words or passwords and only its owner can read it
-  ✓ backups: words and shares need the password again; any 2 of 3 shares and the words restore the same fingerprint
-  ✓ save frames: written to Downloads only, a path in the name can't leave it
-    sign before the contract address is set: refused
-  ✓ genesis frames deployed the vault on chain 56; the on-chain identity is the app's ML-DSA key
-  ✓ fast mode: the app's confirm text matches what it signed; 0.25 BNB reached the recipient; replaying the frames is refused
-  ✓ agent allowance set and revoked on chain
-  ✓ strict mode: switched, confirmed by an encrypted status scan, and a one-time-key transfer went through
-  ✓ rotation: signed with SLH-DSA-128s, confirmed on chain, the next action uses generation 1; an older status is refused
-  ✓ lock: everything refuses while locked; a wrong password opens nothing; the duress password opens an empty decoy; the real one comes back with nonce 7 and generation 1
+  pass  first open: no vault, 7 networks, the confirm text works before a vault exists
+  pass  seed: 24 words, the word check is exact, bad networks and weak or equal passwords are refused, nothing written
+  pass  create: BNB Chain vault with a duress slot; a second create is refused; the file holds no words or passwords and only its owner can read it
+  pass  backups: words and shares need the password again; any 2 of 3 shares and the words restore the same fingerprint
+  pass  save frames: written to Downloads only, a path in the name can't leave it
+  pass  sign before the contract address is set: refused
+  pass  genesis frames deployed the vault on chain 56; the on-chain identity is the app's ML-DSA key
+  pass  fast mode: the app's confirm text matches what it signed; 0.25 BNB reached the recipient; replaying the frames is refused
+  pass  agent allowance set and revoked on chain
+  pass  strict mode: switched, confirmed by an encrypted status scan, and a one-time-key transfer went through
+  pass  rotation: signed with SLH-DSA-128s, confirmed on chain, the next action uses generation 1; an older status is refused
+  pass  lock: everything refuses while locked; a wrong password opens nothing; the duress password opens an empty decoy; the real one comes back with nonce 7 and generation 1
   test audit::audit_every_command ... ok
 
 The same CI run also passes the Rust core tests (cargo test), the contract tests (forge test; every proof is
