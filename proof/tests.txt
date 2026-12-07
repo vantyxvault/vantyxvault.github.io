@@ -1,6 +1,6 @@
 Vantyx Vault: how the desktop app is tested
 ==========================================
-Last updated 2026-12-07 (NIST mode added). Results copied unedited from the project's CI (GitHub Actions; the repository is
+Last updated 2026-12-07 (NIST mode added; v0.1.6 released). Results copied unedited from the project's CI (GitHub Actions; the repository is
 private, token holders can read it). Nothing here is an external security audit: the contract and the app
 have not had one yet, and you should not hold meaningful funds in a vault until they have.
 
@@ -76,7 +76,7 @@ chains (anvil) through the companion:
 The same CI run also passes the Rust core tests (cargo test), the contract tests (forge test; every proof is
 made by the Rust signer) and the companion's end-to-end flow on anvil.
 
-Three issues this test found were fixed in the code (commits b539ec5, 89b7342) and ship in the next release:
+Three issues this test found were fixed (commits b539ec5, 89b7342) and shipped in v0.1.6:
 the vault file is now written readable by its owner only (0600), a contract address pasted with spaces is
 accepted, and "Save frames" works on Linux systems that don't name a Downloads folder.
 
@@ -126,9 +126,9 @@ the app audit (app -> QR frames -> companion -> contract: transfer verified on c
 
 5. What is not tested yet
 -------------------------
-- No external security audit of VantyxVault.sol or the app.
+- No external security audit of VantyxVault.sol or the app. Our own internal review (not an audit), its
+  findings and fixes: https://vantyxvault.com/proof/review.txt
 - In fast and strict mode the ML-DSA-65 signature is checked by the companion, and the contract checks the
   hash-based proof (hash chain or Winternitz + Merkle). In NIST mode (section 4) the contract checks the
-  ML-DSA-65 signature itself. The desktop app's NIST switch ships in its next release (v0.1.6); until then a
-  vault is moved to NIST mode with the companion and the signer, as the demo above.
+  ML-DSA-65 signature itself. The app's NIST switch shipped in v0.1.6 (Settings, Verification mode).
 - The macOS build is built in CI but not opened there, and it is not yet signed or notarized by Apple.

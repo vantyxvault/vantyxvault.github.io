@@ -1,0 +1,141 @@
+Vantyx: internal security review
+================================
+2026-12-07. Commit f897892 of the Vantyx repository.
+
+THIS IS NOT AN EXTERNAL AUDIT. It was done by the team that wrote the code, with an AI assistant and
+automated tools. An internal review finds real problems (four are fixed below), but it can't replace an
+independent audit, and the contracts have not had one. Keep only small amounts in a vault until they have.
+
+
+Scope
+-----
+  contracts/src/VantyxVault.sol      the vault: owner proofs (fast, strict, NIST), agents, guardian
+  contracts/src/VantyxMLDSA65.sol    ML-DSA-65 (FIPS 204) verifier and on-chain key binding
+  contracts/src/mldsa/Shake.sol      SHAKE128/256 used by the verifier
+  contracts/src/VantyxPlans.sol      plan payments
+  companion/src/server.mjs, chain.mjs, vaultkeys.mjs   the relay path and its HTTP API
+Out of scope: the desktop app's cryptography library choices (RustCrypto ml-dsa, slh-dsa, ml-kem), the
+chains themselves, wallets and RPC providers.
+
+
+Method
+------
+1. Manual line-by-line review of every function in scope: who can call it, what it trusts, what an
+   attacker controls, and what happens on failure or re-entry.
+2. Static analysis: Slither 0.11.6 on all contracts (17 detector results, each triaged below).
+3. Tests: Foundry 1.8.3. 31 contract tests, including fuzz tests; every signature in them is made by the
+   real Rust signer the app uses. The fixes below each have a test, and the low-gas test was run against
+   the old code to show it fails there and passes after the fix.
+4. End-to-end: the companion on a local chain (all three modes) and the app's 19 commands through Tauri
+   IPC, in CI on every push.
+
+
+Findings
+--------
+ID  Severity  Status  Title
+F1  Medium    fixed   Anyone could spend an owner's proof on a failed action by sending too little gas
+F2  Low       fixed   One refused coin transfer stopped the whole evacuation
+F3  Info      fixed   Out-of-range values were cut down instead of refused
+C1  Low       fixed   The companion read a whole request body before checking its size
+N1  Info      noted   The ML-DSA-65 identity key can't be rotated
+N2  Info      noted   Data contracts rely on code being permanent (EIP-6780)
+N3  Info      noted   Fast mode trusts approved relayers with revealed links (documented before)
+
+F1  Medium  Anyone could spend an owner's proof on a failed action by sending too little gas
+    reveal(), execute() and executeDsa() may be called by anyone. Each spends the proof and the nonce,
+    then runs the action through a self-call whose failure is recorded, not reverted (by design: a failed
+    action must still spend its one-time proof). A caller could pick a gas limit at which the proof checks
+    pass but the action runs short of gas and fails, for example a payment to a smart wallet whose
+    receive() needs a few hundred thousand gas. The owner's action would be lost and they'd have to sign
+    again. No funds could be taken.
+    Fix: _spendAndRun now refuses to start unless the action gets at least RUN_GAS (1,000,000) gas, and
+    undoes the whole transaction if the action used up all the gas it was given. Unused gas isn't charged,
+    so relays cost the same. Test: test_low_gas_cannot_burn_a_proof (tries every limit from 200k to 1.8M
+    gas in 4k steps; fails on the old code at 200k, passes on the new).
+
+F2  Low  One refused coin transfer stopped the whole evacuation
+    evacuate() reverted if the cold address refused the chain's coin, so the tokens weren't moved either.
+    Fix: a refused coin transfer now emits NotEvacuated(NATIVE) and the tokens still move.
+    Test: test_evacuation_moves_tokens_even_if_the_cold_address_refuses_coin.
+
+F3  Info  Out-of-range values were cut down instead of refused
+    SetAllowance stored caps as uint128 and the expiry as uint64, and Rotate stored the chain length as
+    uint32, with silent truncation. The values come from actions the owner signed, and the app can't
+    produce such values, but a cut-down limit is the wrong failure.
+    Fix: values that don't fit, and a chain length of 0, are refused (BadAction).
+    Test: test_out_of_range_values_are_refused.
+
+C1  Low  The companion read a whole request body before checking its size
+    The 256 KB limit was checked after the body was in memory, so the hosted service could be made to
+    hold very large bodies. Fix: the size is counted while reading and the connection is closed past the
+    limit. Checked: a 3 MB body gets 413, a normal request works.
+
+N1  Info  The ML-DSA-65 identity key can't be rotated
+    identity is immutable. Rotate replaces the hash chain and the one-time keys, not the ML-DSA key, so in
+    NIST mode the same ML-DSA-65 key signs for the life of the vault. ML-DSA is designed for many
+    signatures from one key, so this is expected; a new ML-DSA key means a new vault.
+
+N2  Info  Data contracts rely on code being permanent
+    VantyxMLDSA65 reads key data from contract code. Since EIP-6780 (Cancun) code can only be removed in
+    the transaction that created it, so bound data can't be swapped later. All seven supported networks
+    have EIP-6780.
+
+N3  Info  Fast mode trusts approved relayers (documented in the README before this review)
+    If a reveal were seen but never mined, an approved relayer that also saw the link could use it.
+    Only add relayers you run. Strict and NIST mode don't have this.
+
+
+Checked and found sound
+-----------------------
+- Replay: every proof covers keccak256(tag, chain id, vault address, nonce, kind, data); the nonce moves
+  on every authorised action, so no proof works twice, on another vault or on another network.
+- Strict mode: one-time keys are tracked per epoch in a bitmap; a used leaf is refused even after a mode
+  switch; the Winternitz checksum covers all 64 message digits.
+- NIST mode: signature length, context, ||z|| bound (gamma1 - beta), hint encoding (sorted, at most
+  omega, trailing zeros) and the challenge are checked as in FIPS 204 Algorithm 8; random and tampered
+  signatures, changed action data, other keys' data and replays are refused (tests and fuzzing).
+  A vault accepts key data only if VantyxMLDSA65 has checked all 7 parts against the public key whose
+  hash is the vault's identity. The verifier address is a constant in the vault.
+- Agents: checks before effects before the transfer; the fuzz test drives random caps, amounts and
+  times (256 runs x 12 payments) and an agent never exceeded its daily or total cap.
+- run() can only be called by the vault itself (fuzzed over random callers).
+- Guardian: can only call evacuate(), only to the address the owner fixed, and it cancels all agents.
+- Re-entry: a payee that calls back can't authorise anything (every owner path needs a proof for the
+  next nonce); agentPay updates its counters before paying.
+- VantyxPlans: no owner, fixed prices and treasury, immutable token; nothing to take over.
+- Companion: listens on 127.0.0.1 by default; refuses browser requests from other sites (also blocks DNS
+  rebinding); in hosted mode only the hosted, support, holders and studio endpoints answer; every bundle's
+  ML-DSA-65 signature (and SLH-DSA-128s for rotations) is checked before relaying.
+
+
+Slither results (17), triaged
+-----------------------------
+arbitrary-send-eth (_send)            by design: the recipient is authorised by an owner proof or an allowance
+encode-packed-collision (_mu)         false positive: FIPS 204 message format; tr is fixed length and ctx is
+                                      length-prefixed, so no two inputs encode the same
+incorrect-equality (remaining)        by design: compares day numbers
+uninitialized-local (3)               intended zero starts
+missing-zero-check (constructor)      by design: zero means no guardian; evacuate() needs both set
+calls-loop (evacuate)                 accepted: guardian-chosen list, each token's failure is isolated (F2)
+reentrancy-benign/events (5)          no impact: see Re-entry above; VantyxPlans' token is fixed USDG
+timestamp (4)                         day and expiry granularity; seconds of skew don't matter
+unused-state (BETA, CHAINS)           informational: BETA (196) is written as a literal in the z-bound check
+unindexed-event-address (DsaKeySet)   informational: emitted once per vault
+immutable-states (wotsHeight)         informational: gas only
+assembly, low-level-calls, cyclomatic-complexity, too-many-digits, missing-inheritance
+                                      informational; the assembly is the NTT, SHAKE and Winternitz hashing
+(Slither reports 76 results under these 17 detectors; every one falls in a line above.)
+
+
+Where the fixes apply
+---------------------
+The fixes change VantyxVault's code, so they apply to vaults deployed from now on (vantyx-cli 0.4.0 and
+later). The demo vaults deployed before this review, including the NIST demo vault 0x65d5...41bf, run the
+earlier code; their funds are cents and F1 could only make an action fail, never move funds.
+VantyxMLDSA65 did not change; its address stays 0xC1680509D97f5BAc8e00b6C67391FF95334f0530.
+
+
+What would make this an audit
+-----------------------------
+An independent firm or a public competitive audit (Code4rena, Sherlock, Cantina) of the same scope, and a
+public bug bounty. Until then, this page is what it says: our own review, with the tests that back it.
